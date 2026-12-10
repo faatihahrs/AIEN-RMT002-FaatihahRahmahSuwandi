@@ -1,0 +1,111 @@
+{
+  "database": {
+    "stock_records": 205,
+    "unique_shop_products": 205,
+    "confirmed_shops": 11,
+    "blocked_shops": 1,
+    "private_recovery_notices_sent": 1,
+    "latest_sync": {
+      "merchants_ok": 11,
+      "merchants_total": 12,
+      "rows_synced": 188,
+      "duration_ms": 6098
+    }
+  },
+  "workflows": [
+    {
+      "id": "3eEMd5zyAwomfk6b",
+      "name": "Milestone - WF3 - AI Merchant Assistant",
+      "active": true,
+      "schedules": []
+    },
+    {
+      "id": "H8LocalErrorVerification",
+      "name": "LOCAL TEST ONLY - Zero stock central error",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8LocalNotificationFailure",
+      "name": "LOCAL TEST ONLY - Notification failure after payment",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8LocalNotificationRetry",
+      "name": "LOCAL TEST ONLY - Customer notification retry",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8LocalStockVerification",
+      "name": "LOCAL TEST ONLY - Stock pipeline",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8NoticeReview",
+      "name": "Milestone - Manual Notice Review",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8PaymentNoticeRetry",
+      "name": "Milestone - Retry Customer Notification Only",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8PaymentReconcile",
+      "name": "Milestone - Manual Payment Reconciliation",
+      "active": false,
+      "schedules": []
+    },
+    {
+      "id": "H8StockNoticeDelivery",
+      "name": "Milestone - Stock and Ops Notice Delivery",
+      "active": true,
+      "schedules": []
+    },
+    {
+      "id": "Rs2xxjwZmx1bEnMv",
+      "name": "Milestone - WF4 - Compensation & Refund",
+      "active": true,
+      "schedules": []
+    },
+    {
+      "id": "SsoNv1JR9wLSPgyi",
+      "name": "Milestone - WF2 - Merchant Data Tools MCP Server",
+      "active": true,
+      "schedules": []
+    },
+    {
+      "id": "YJX2VMM8C7a1DccI",
+      "name": "Milestone - WF1 - Stock Sync, Order Intake & Digest",
+      "active": true,
+      "schedules": [
+        {
+          "name": "Jadwal Sinkron 15 Menit",
+          "disabled": true
+        },
+        {
+          "name": "Jadwal Digest 07 WIB",
+          "disabled": true
+        },
+        {
+          "name": "Watchdog 5 Menit",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "id": "u45u6fvoRfmuOlYh",
+      "name": "Milestone - WF5 - Reliability & Monitoring",
+      "active": true,
+      "schedules": []
+    }
+  ],
+  "scope": "local only",
+  "vps_deployed": false,
+  "backup_location": "private user backup directory, excluded from repository"
+}

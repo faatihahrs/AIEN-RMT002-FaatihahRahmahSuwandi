@@ -1,0 +1,23 @@
+{
+  "old_execution": 32,
+  "reason": "Legacy link response had no Telegram responder identity; authorization guard prevented mutation.",
+  "pending_mock_record_before_reset": {
+    "action_id": 3,
+    "order_id": "HM-SP-005",
+    "idempotency_key": "h8mart-refund-HM-SP-005",
+    "amount": 224000,
+    "status": "pending_approval",
+    "approved_by": null,
+    "payment_ref": null,
+    "note": null,
+    "requested_at": "2026-12-03T21:51:20.091992+07:00",
+    "updated_at": "2026-12-03T21:51:20.091992+07:00"
+  },
+  "refund_004": {
+    "status": "refunded",
+    "amount": 296000,
+    "payment_ref": "RF-00003",
+    "approved_by": "telegram:PARTICIPANT_TELEGRAM_ID"
+  },
+  "reset_scope": "Only unpaid, undecided pending mock request HM-SP-005; completed refunds untouched."
+}

@@ -1,0 +1,92 @@
+{
+  "environment": "VPS",
+  "captured_at": "2026-12-10T17:09:58.753502+07:00",
+  "capture_method": "authenticated n8n UI, existing executions; no reruns",
+  "captures": [
+    {
+      "file": "evidence/wf5/50-vps-execution-1405.jpg",
+      "caption": "Published handler with four green executed nodes and execution list.",
+      "bytes": 69738,
+      "sha256": "75d29982a0a43fa4dbdf853792f7dcf181e92da2ca4c4ec30b1c6b2c7212d988"
+    },
+    {
+      "file": "evidence/wf5/50b-vps-alert-context-1405.jpg",
+      "caption": "Source 1404, failed step, business key and non-sample message.",
+      "bytes": 140340,
+      "sha256": "c63663117a7881ee3fa69556a5346f7b57881d0b8a255390ed77a11c09c9cc61"
+    },
+    {
+      "file": "evidence/wf5/50c-vps-controlled-source-1404.jpg",
+      "caption": "Expected source failure; source is now unpublished.",
+      "bytes": 73253,
+      "sha256": "c7c0066a3fa4c95f2bdbedc4d5d2aebe2f0c26e6e877ea45583b488e416d1048"
+    },
+    {
+      "file": "evidence/wf5/51-vps-console-notification-4.jpg",
+      "caption": "Complete alert row, including business key and source execution link.",
+      "bytes": 91594,
+      "sha256": "55b148dccbd6a401709e9bd67ed843eeaaa1c8ea6501b0bb14a77e789779aee2"
+    },
+    {
+      "file": "evidence/wf5/51a-vps-console-mock-overview.jpg",
+      "caption": "Three provider calls, two refunds, one voucher and four notifications.",
+      "bytes": 96237,
+      "sha256": "d49aec25c38129ce510c015c40cef6d755a3f86ac4e578b5ea9b00828c508b72"
+    },
+    {
+      "file": "evidence/wf5/51b-vps-notification-api-receipt-4.jpg",
+      "caption": "n8n output confirms notification ID 4 and received text.",
+      "bytes": 103997,
+      "sha256": "06d64170375e23405d8383c6565d0aa434c13403577a5a42e86e5b757cddb1ce"
+    },
+    {
+      "file": "evidence/wf5/52a-vps-telegram-receipt-535.jpg",
+      "caption": "Telegram ok:true, message 535 and H8Mart - Tim Ops destination; API receipt, not a chat screenshot.",
+      "bytes": 126838,
+      "sha256": "85f247f7a19ebf5d038af63d15fb6d1450b4baca193b4ecc5662602f01e0e503"
+    },
+    {
+      "file": "evidence/wf5/53-vps-console-M009-retries.jpg",
+      "caption": "Current dead letters 322/323 show three attempts and retained investigation records.",
+      "bytes": 98008,
+      "sha256": "2d24fdaf94c38e19339fad7b87d83de91afcf3dc76227a48ee9b2866aebafc2a"
+    },
+    {
+      "file": "evidence/wf1/80-vps-console-sync-321-322.jpg",
+      "caption": "Both runs: 11/12 shops, 188 refreshed rows, zero newly out-of-stock products.",
+      "bytes": 75637,
+      "sha256": "1d053edefcebf6f1390cb7f2a571500a37d08488ea2d1acda167d884a6127bcc"
+    },
+    {
+      "file": "evidence/wf4/50-vps-console-refund-outcomes.jpg",
+      "caption": "Declined and approved decisions persisted with correct amounts and provider references; includes Finance actor IDs.",
+      "bytes": 82530,
+      "sha256": "2edc4c83b811452f0419cd569a49cdfb4c41c7830352d30675bfa734f478d823"
+    },
+    {
+      "file": "evidence/wf3/50-vps-console-cs-tickets.jpg",
+      "caption": "Current purchase and cross-merchant requests have visible CS tickets.",
+      "bytes": 121876,
+      "sha256": "4445b6b4bc7420e3204c902b97ac489bc53f0fd1de6f82832e0f2384091d6b96"
+    },
+    {
+      "file": "evidence/wf5/52-vps-ops-chat-alert.png",
+      "caption": "Actual Ops Telegram alert and daily digest; user supplied and visually reviewed",
+      "bytes": 155992,
+      "sha256": "dcc0136b56ae6d0f5cdc6cd7f3a2880249c6a5b559e0ff9ecd05d030ea541ee4"
+    }
+  ],
+  "review": "Screenshots visually reviewed for workflow/execution IDs, readable results and absence of credential values. Credential labels and synthetic team/bot IDs may be visible.",
+  "telegram_delivery": {
+    "ok": true,
+    "message_id": 535,
+    "chat": "H8Mart - Tim Ops",
+    "source_execution": 1404,
+    "handler_execution": 1405
+  },
+  "remaining": {
+    "actual_console_ui_notification_4": "captured and reviewed",
+    "actual_ops_chat_screenshot": "captured and accepted",
+    "monitoring_and_submission": "separate final review items"
+  }
+}

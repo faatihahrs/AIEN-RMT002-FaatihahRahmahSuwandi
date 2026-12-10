@@ -1,0 +1,110 @@
+{
+  "id": "H8LocalNotificationRetry",
+  "name": "LOCAL TEST ONLY - Customer notification retry",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c290ecea-8776-479c-9d99-cce86b058ca7",
+      "name": "Load Completed Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT order_id,kind,amount,payment_ref FROM ops.payment_claims WHERE key=$1 AND status='done'",
+        "options": {
+          "queryReplacement": "={{ [$json.body.key] }}"
+        }
+      },
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "e090d79b-79aa-4687-a6ed-c202c6b672dc",
+      "name": "Notifikasi Pelanggan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'push',title:'H8Mart '+$json.kind,text:'Order '+$json.order_id+': '+$json.kind+' Rp'+$json.amount+' berhasil. Ref '+$json.payment_ref}) }}",
+        "options": {}
+      },
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "retryOnFail": false
+    },
+    {
+      "id": "ad7720a6-17a2-4127-b178-9e88426179c2",
+      "name": "Local Retry Verification",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "de33582e-0b55-4248-909d-3d29fa3070b7",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "h8-local-notification-retry",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Load Completed Payment": {
+      "main": [
+        [
+          {
+            "node": "Notifikasi Pelanggan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Retry Verification": {
+      "main": [
+        [
+          {
+            "node": "Load Completed Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "versionId": "f50775c4-bf00-470a-90a8-c22a53a123f7"
+}

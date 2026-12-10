@@ -1,0 +1,38 @@
+{
+  "failure_injection": "scripted outcome through production ops.apply_shop; not a real M001 outage",
+  "recovery": "real Merchant Stock API through n8n stock pipeline",
+  "reminder_delivery": "sent:sent",
+  "order_after_recovery": {
+    "status": "diterima",
+    "warning": "stok_menipis",
+    "order_id": "LOCAL-RECOVERY-3da2ab74"
+  },
+  "events": [
+    {
+      "path": "h8mart-order-created",
+      "http": 503,
+      "body": {
+        "reason": "stock_unconfirmed",
+        "status": "temporarily_unavailable",
+        "message": "Your order was not created. Please try again later.",
+        "notification_registered": true
+      }
+    },
+    {
+      "path": "h8-local-stock-verification",
+      "http": 200,
+      "body": {
+        "delivery_batch_complete": true
+      }
+    },
+    {
+      "path": "h8mart-order-created",
+      "http": 200,
+      "body": {
+        "status": "diterima",
+        "warning": "stok_menipis",
+        "order_id": "LOCAL-RECOVERY-3da2ab74"
+      }
+    }
+  ]
+}

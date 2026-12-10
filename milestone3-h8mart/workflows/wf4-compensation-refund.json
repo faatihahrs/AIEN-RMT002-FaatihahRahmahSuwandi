@@ -1,0 +1,1258 @@
+{
+  "id": "Rs2xxjwZmx1bEnMv",
+  "name": "Milestone - WF4 - Compensation & Refund",
+  "active": false,
+  "nodes": [
+    {
+      "id": "368cfb5b-e85e-44a6-a7d2-b05da55ff638",
+      "name": "Terima Event Kompensasi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "h8mart-compensation",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e84d11af-b480-4725-b065-7f4f3b295fd2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    },
+    {
+      "id": "f11e2234-db7a-44f4-b614-1dfffbc224ab",
+      "name": "Ambil Order dan Event",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT $1::jsonb AS event_payload",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.body)] }}"
+        }
+      },
+      "position": [
+        250,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "01b853a1-b12b-426d-87e5-3c2235906c1e",
+      "name": "Kebijakan Voucher dan Refund",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const b=$json.event_payload; const valid=b && typeof b.order_id==='string' && b.order_id.trim().length>0 && b.order_id.length<=200 && ['delivery.late','order.failed'].includes(b.event) && (b.event!=='delivery.late'||(typeof b.minutes_late==='number'&&Number.isFinite(b.minutes_late)&&b.minutes_late>0&&b.minutes_late<=525600));return [{json:{event_payload:b,skip:!valid}}];"
+      },
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "id": "62e9c430-3069-49bc-a721-e11ee80ddcbb",
+      "name": "Layak Diproses?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc32937b-89ef-4d19-b27d-93843fa673b9",
+              "leftValue": "={{ !$json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        750,
+        0
+      ]
+    },
+    {
+      "id": "2bfa5eda-e817-47c4-998c-a4da6f22fca6",
+      "name": "Catat Tindakan Idempotent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.prepare_action($1::jsonb,$2)) AS x(order_id text,kind text,amount numeric,approval boolean,key text,created boolean,skip boolean,reason text)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.event_payload),$execution.id] }}"
+        }
+      },
+      "position": [
+        1000,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "1605b1ff-ed23-4c26-84c0-38d672dc5409",
+      "name": "Tindakan Baru?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8e628dde-ddcf-4070-9fe0-1c05c84b3621",
+              "leftValue": "={{ $json.created }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1250,
+        0
+      ]
+    },
+    {
+      "id": "e87f8cd0-0d40-48e2-bd04-96c4e1d8fc63",
+      "name": "Perlu Finance?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "67850fc7-3977-47b3-b32a-1bcb20b4cb08",
+              "leftValue": "={{ $json.approval }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "id": "2694976e-7176-4083-9b37-f9698fd5fb79",
+      "name": "Minta Approval Tim Finance",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "-5382260881",
+        "text": "=💸 Refund approval needed\n\n📋 Order: {{ $json.order_id }}\n💰 Amount: Rp{{ Number($json.amount).toLocaleString('id-ID') }}\n\nThis is above the Rp100.000 automatic refund limit. No refund has been paid yet.\n\n<a href=\"{{ $execution.resumeUrl.replace(/&/g,'&amp;') + ($execution.resumeUrl.includes('?') ? '&amp;' : '?') + 'keputusan=approve&amp;actor=8795919880' }}\">✅ Approve refund</a>\n\n<a href=\"{{ $execution.resumeUrl.replace(/&/g,'&amp;') + ($execution.resumeUrl.includes('?') ? '&amp;' : '?') + 'keputusan=decline&amp;actor=8795919880' }}\">🚫 Decline refund</a>\n\nOpen your choice on the laptop running n8n. This is a mock refund test; no real money is transferred.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "position": [
+        1750,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "1cc976ae-b8cf-4ef2-9ddd-588d1b019fdc",
+      "name": "Tunggu Keputusan Finance",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "position": [
+        2000,
+        0
+      ],
+      "webhookId": "72f06c3b-b664-456e-af39-552f240b7df0"
+    },
+    {
+      "id": "c736dd2b-0f5d-4d30-86c9-1137a747c463",
+      "name": "Simpan Keputusan Finance",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.finance_decision($1,$2,$3)) AS x(order_id text,kind text,amount numeric,key text,status text,reason text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Catat Tindakan Idempotent\").first().json.key,$json.query.keputusan,$json.query.actor] }}"
+        }
+      },
+      "position": [
+        2250,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "58530f89-c390-462b-ab0d-75b35cf3bf99",
+      "name": "Finance Menyetujui?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a4fa7e6-f1fc-4b69-8e66-8a14f52597ae",
+              "leftValue": "={{ $json.status === \"approved\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2500,
+        0
+      ]
+    },
+    {
+      "id": "ff255bd7-ad4a-463c-965b-0ccfa6e18d8f",
+      "name": "Panggil Payment Idempotent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "=http://mock-api:8080/payments/{{ $json.kind === 'voucher' ? 'vouchers' : 'refunds' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({order_id:$json.order_id,amount:Number($json.amount)}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "position": [
+        2750,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c2d4b5b3-cbe6-41bb-9271-8a0e07b5f440",
+      "name": "Catat Payment Selesai",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.complete_payment($1,$2)) AS x(order_id text,amount numeric,kind text,payment_ref text,key text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Recheck and Claim Payment\").first().json.key,$json.voucher_id || $json.refund_id] }}"
+        }
+      },
+      "position": [
+        3000,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "e12898d0-15c6-40e5-8f24-33ddc57d8fa4",
+      "name": "Notifikasi Pelanggan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'push',title:$json.kind==='refund'?'💸 Refund completed':'🎟️ Voucher issued',text:'📋 Order: '+$json.order_id+'\\n💰 Amount: Rp'+Number($json.amount).toLocaleString('id-ID')+'\\n🧾 Reference: '+$json.payment_ref+'\\n\\n✅ The payment service confirmed this action.'}) }}",
+        "options": {}
+      },
+      "position": [
+        3250,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "4daf5e3f-d5dc-412f-a552-ebf9fd8202ed",
+      "name": "Dead Letter Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.fail_payment($1,$2)) AS x(business_key text,error_message text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Recheck and Claim Payment\").first().json.key,$execution.id] }}"
+        }
+      },
+      "position": [
+        3000,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "c184dea6-508b-4aef-9a6d-97ed4611bb72",
+      "name": "Gagal Payment Business Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "throw new Error('order_id='+$json.business_key+'; Payment gagal setelah 3 percobaan: '+$json.error_message);"
+      },
+      "position": [
+        3250,
+        0
+      ]
+    },
+    {
+      "id": "7e05368b-dd4c-4f19-8e8f-aa2bef540e38",
+      "name": "Governance WF4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -700
+      ],
+      "parameters": {
+        "content": "## Governance · WF4\n\nOwner: Faatihah Rahmah Suwandi (pemilik milestone)\nBackup Owner: Tim Operations (peran simulasi)\n\nTujuan: Memproses voucher dan refund simulasi sesuai kebijakan; Finance menyetujui nominal besar.\nDependency: PostgreSQL ops.compensations/refund_actions, Payment/Notification mock, Telegram Finance dan callback receiver VPS.\nTrigger: Webhook delivery.late atau order.failed; approval manusia untuk refund > Rp100.000.\nReliability: Idempotency dan nominal dari database; retry 3; kegagalan permanen ke dead-letter dan WF5. Tidak ada pembayaran nyata.\n\nRiwayat Perubahan:\n- 2026-12-08 · Tambahkan owner, dokumentasi dan tag; logika bisnis dipertahankan.\n\nPanduan: docs/05-readme-solusi.md; rollback memakai export sebelum perubahan, tanpa menghapus volume.\n\nSafeguards added: confirmed stock gate, transactional replays, 24h recovery notices, scoped merchant access, and final payment rechecks. Local tests precede VPS rollout. See docs/06-safeguards.md.",
+        "height": 530,
+        "width": 600,
+        "color": 5
+      }
+    },
+    {
+      "id": "5ffd4244-261c-49f1-a8fe-e3d7ec5d95e8",
+      "name": "Recheck and Claim Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.claim_payment($1,$2)) AS x(pay boolean,key text,kind text,amount numeric,order_id text,reason text)",
+        "options": {
+          "queryReplacement": "={{ [$json.key,$execution.id] }}"
+        }
+      },
+      "position": [
+        1690,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "3b8d5697-73b8-4d56-bbdc-61d16a33f2d4",
+      "name": "Payment Claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bee84b6f-d630-46d6-b5e7-7c822a313219",
+              "leftValue": "={{ $json.pay === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1890,
+        400
+      ]
+    },
+    {
+      "id": "65b28f24-e588-449d-9b35-487d05c0152a",
+      "name": "Record Customer Notification Failure",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.queue_ops($1,'Customer notification needs review for completed payment. Retry notification only, never repeat payment.')",
+        "options": {
+          "queryReplacement": "={{ [\"payment-notify:\"+$(\"Catat Payment Selesai\").first().json.key] }}"
+        }
+      },
+      "position": [
+        2600,
+        500
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "371992a7-8473-4f07-9a47-e040e168763c",
+      "name": "Deliver Pending Notices",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "H8StockNoticeDelivery",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "position": [
+        2200,
+        900
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "426b6bc5-d392-4c85-8588-9ac65b1706d2",
+      "name": "Console delivery-late",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "delivery-late",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "8b47d145-3c05-4de9-8f9d-ad0dba6d5256",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      },
+      "notes": "Compatibility endpoint for the supplied Console defaults. Uses the same Header Auth and WF4 policy checks as h8mart-compensation."
+    },
+    {
+      "id": "30103fe5-d284-408d-a03e-87f527bdbc7c",
+      "name": "Console order-failed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-failed",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        440
+      ],
+      "webhookId": "935858be-fcdd-4826-a40f-87dee9f889d3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      },
+      "notes": "Compatibility endpoint for the supplied Console defaults. Uses the same Header Auth and WF4 policy checks as h8mart-compensation."
+    },
+    {
+      "id": "249ab814-bf3a-46bd-8ede-c0cd6d11521e",
+      "name": "Respond Invalid Event",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2000,
+        1690
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b={status:\"ditolak\",alasan:\"event_tidak_valid\"};const money=v=>'Rp'+Number(v).toLocaleString('id-ID');let message='';\nif(b.status==='refunded'||b.status==='voucher_issued')message=(b.status==='refunded'?'💸 Refund completed':'🎟️ Voucher issued')+'\\n\\n📋 Order: '+b.order_id+'\\n💰 Amount: '+money(b.amount)+'\\n🧾 Payment reference: '+b.payment_ref+'\\n\\n'+(b.replayed?'ℹ️ This request was already completed. We are showing the saved result. No additional payment was made.':'✅ The payment service confirmed this action.');\nelse if(b.status==='pending_approval')message='⏳ Refund waiting for Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund has been paid yet. Finance must approve or decline this request. The request remains pending until a decision is made.';\nelse if(b.status==='processing')message='⏳ Payment is being processed\\n\\n📋 Order: '+b.order_id+'\\n\\nAnother request is already handling this action. No additional payment has been started. Check the Refund or Compensation tab for its result.';\nelse if(b.status==='rejected')message='🚫 Refund declined by Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed.';\nelse if(b.status==='review_required')message='⚠️ Payment needs investigation\\n\\n📋 Order: '+b.order_id+'\\n\\nWe cannot safely confirm the payment outcome. Do not start another payment. Ops must check the payment record and use the reviewed recovery process.';\nelse if(b.alasan==='unknown_order')message='🔎 Order not found\\n\\n📋 Order: '+b.order_id+'\\n\\nNo refund or voucher was created. Check the order ID in the Order tab, then send the event for an existing order.';\nelse if(b.alasan==='refund_not_eligible')message='🚫 This order does not qualify for a refund\\n\\n📋 Order: '+b.order_id+'\\n\\nA refund requires a failed order with a captured payment and a positive amount. Check the Order tab. No refund was issued by this request.';\nelse message='⚠️ Request could not be processed\\n\\nCheck the event type, order ID and required values. For a late delivery, the delay must be a positive number of minutes. No new payment was started by this invalid request.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "282330b6-66e6-4e36-8872-65641f61eb0c",
+      "name": "Respond Pending Approval",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2000,
+        1720
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b={status:\"pending_approval\",order_id:$json.order_id,kind:$json.kind,amount:Number($json.amount),message:\"Waiting for Finance decision; no refund has been paid.\"};const money=v=>'Rp'+Number(v).toLocaleString('id-ID');let message='';\nif(b.status==='refunded'||b.status==='voucher_issued')message=(b.status==='refunded'?'💸 Refund completed':'🎟️ Voucher issued')+'\\n\\n📋 Order: '+b.order_id+'\\n💰 Amount: '+money(b.amount)+'\\n🧾 Payment reference: '+b.payment_ref+'\\n\\n'+(b.replayed?'ℹ️ This request was already completed. We are showing the saved result. No additional payment was made.':'✅ The payment service confirmed this action.');\nelse if(b.status==='pending_approval')message='⏳ Refund waiting for Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund has been paid yet. Finance must approve or decline this request. The request remains pending until a decision is made.';\nelse if(b.status==='processing')message='⏳ Payment is being processed\\n\\n📋 Order: '+b.order_id+'\\n\\nAnother request is already handling this action. No additional payment has been started. Check the Refund or Compensation tab for its result.';\nelse if(b.status==='rejected')message='🚫 Refund declined by Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed.';\nelse if(b.status==='review_required')message='⚠️ Payment needs investigation\\n\\n📋 Order: '+b.order_id+'\\n\\nWe cannot safely confirm the payment outcome. Do not start another payment. Ops must check the payment record and use the reviewed recovery process.';\nelse if(b.alasan==='unknown_order')message='🔎 Order not found\\n\\n📋 Order: '+b.order_id+'\\n\\nNo refund or voucher was created. Check the order ID in the Order tab, then send the event for an existing order.';\nelse if(b.alasan==='refund_not_eligible')message='🚫 This order does not qualify for a refund\\n\\n📋 Order: '+b.order_id+'\\n\\nA refund requires a failed order with a captured payment and a positive amount. Check the Order tab. No refund was issued by this request.';\nelse message='⚠️ Request could not be processed\\n\\nCheck the event type, order ID and required values. For a late delivery, the delay must be a positive number of minutes. No new payment was started by this invalid request.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 202
+        }
+      }
+    },
+    {
+      "id": "0abc1320-a97e-4662-8c2e-ebeb9ed520da",
+      "name": "Initial HTTP Response Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        1750
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a61bf903-f3a6-4193-96c0-342141b30d1f",
+              "leftValue": "={{ !$(\"Respond Pending Approval\").isExecuted }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "eb3b1046-a917-4dda-8fca-c034dbf60d38",
+      "name": "Respond Payment Completed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2000,
+        1780
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b={status:$json.kind === \"refund\" ? \"refunded\" : \"voucher_issued\",order_id:$json.order_id,kind:$json.kind,amount:Number($json.amount),payment_ref:$json.payment_ref,replayed:false};const money=v=>'Rp'+Number(v).toLocaleString('id-ID');let message='';\nif(b.status==='refunded'||b.status==='voucher_issued')message=(b.status==='refunded'?'💸 Refund completed':'🎟️ Voucher issued')+'\\n\\n📋 Order: '+b.order_id+'\\n💰 Amount: '+money(b.amount)+'\\n🧾 Payment reference: '+b.payment_ref+'\\n\\n'+(b.replayed?'ℹ️ This request was already completed. We are showing the saved result. No additional payment was made.':'✅ The payment service confirmed this action.');\nelse if(b.status==='pending_approval')message='⏳ Refund waiting for Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund has been paid yet. Finance must approve or decline this request. The request remains pending until a decision is made.';\nelse if(b.status==='processing')message='⏳ Payment is being processed\\n\\n📋 Order: '+b.order_id+'\\n\\nAnother request is already handling this action. No additional payment has been started. Check the Refund or Compensation tab for its result.';\nelse if(b.status==='rejected')message='🚫 Refund declined by Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed.';\nelse if(b.status==='review_required')message='⚠️ Payment needs investigation\\n\\n📋 Order: '+b.order_id+'\\n\\nWe cannot safely confirm the payment outcome. Do not start another payment. Ops must check the payment record and use the reviewed recovery process.';\nelse if(b.alasan==='unknown_order')message='🔎 Order not found\\n\\n📋 Order: '+b.order_id+'\\n\\nNo refund or voucher was created. Check the order ID in the Order tab, then send the event for an existing order.';\nelse if(b.alasan==='refund_not_eligible')message='🚫 This order does not qualify for a refund\\n\\n📋 Order: '+b.order_id+'\\n\\nA refund requires a failed order with a captured payment and a positive amount. Check the Order tab. No refund was issued by this request.';\nelse message='⚠️ Request could not be processed\\n\\nCheck the event type, order ID and required values. For a late delivery, the delay must be a positive number of minutes. No new payment was started by this invalid request.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "83351550-1c21-4279-ac65-ca371e44827f",
+      "name": "Initial Failure Response Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        1810
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dbe405c4-3bf5-4e4a-a769-3f6807b0c6f1",
+              "leftValue": "={{ !$(\"Respond Pending Approval\").isExecuted }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "76f699f6-b58c-4331-8a2f-a42b5390497b",
+      "name": "Respond Payment Uncertain",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2000,
+        1840
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b={status:\"review_required\",alasan:\"payment_outcome_uncertain\",order_id:$json.business_key,message:\"Payment could not be confirmed. Ops must review before retrying payment.\"};const money=v=>'Rp'+Number(v).toLocaleString('id-ID');let message='';\nif(b.status==='refunded'||b.status==='voucher_issued')message=(b.status==='refunded'?'💸 Refund completed':'🎟️ Voucher issued')+'\\n\\n📋 Order: '+b.order_id+'\\n💰 Amount: '+money(b.amount)+'\\n🧾 Payment reference: '+b.payment_ref+'\\n\\n'+(b.replayed?'ℹ️ This request was already completed. We are showing the saved result. No additional payment was made.':'✅ The payment service confirmed this action.');\nelse if(b.status==='pending_approval')message='⏳ Refund waiting for Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund has been paid yet. Finance must approve or decline this request. The request remains pending until a decision is made.';\nelse if(b.status==='processing')message='⏳ Payment is being processed\\n\\n📋 Order: '+b.order_id+'\\n\\nAnother request is already handling this action. No additional payment has been started. Check the Refund or Compensation tab for its result.';\nelse if(b.status==='rejected')message='🚫 Refund declined by Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed.';\nelse if(b.status==='review_required')message='⚠️ Payment needs investigation\\n\\n📋 Order: '+b.order_id+'\\n\\nWe cannot safely confirm the payment outcome. Do not start another payment. Ops must check the payment record and use the reviewed recovery process.';\nelse if(b.alasan==='unknown_order')message='🔎 Order not found\\n\\n📋 Order: '+b.order_id+'\\n\\nNo refund or voucher was created. Check the order ID in the Order tab, then send the event for an existing order.';\nelse if(b.alasan==='refund_not_eligible')message='🚫 This order does not qualify for a refund\\n\\n📋 Order: '+b.order_id+'\\n\\nA refund requires a failed order with a captured payment and a positive amount. Check the Order tab. No refund was issued by this request.';\nelse message='⚠️ Request could not be processed\\n\\nCheck the event type, order ID and required values. For a late delivery, the delay must be a positive number of minutes. No new payment was started by this invalid request.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    },
+    {
+      "id": "619b6ada-d994-48e4-8183-d27deadb9cec",
+      "name": "Read Stored Action Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH a AS (\n SELECT status,amount,payment_ref FROM ops.refund_actions WHERE idempotency_key=$1\n UNION ALL SELECT status,amount,payment_ref FROM ops.compensations WHERE idempotency_key=$1\n), c AS (SELECT status FROM ops.payment_claims WHERE key=$1)\nSELECT $2::text AS reason,$3::text AS order_id,$4::text AS kind,\n (SELECT status FROM a LIMIT 1) AS action_status,(SELECT amount FROM a LIMIT 1) AS amount,\n (SELECT payment_ref FROM a LIMIT 1) AS payment_ref,(SELECT status FROM c) AS claim_status",
+        "options": {
+          "queryReplacement": "={{ [$(\"Catat Tindakan Idempotent\").first().json.key || \"\",$json.reason || $(\"Catat Tindakan Idempotent\").first().json.reason || \"\",$(\"Kebijakan Voucher dan Refund\").first().json.event_payload.order_id,$(\"Catat Tindakan Idempotent\").first().json.kind || \"\"] }}"
+        }
+      },
+      "position": [
+        1800,
+        1500
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "ee156642-7dc5-4249-997b-741508de27e3",
+      "name": "Build Stored Action Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        1900
+      ],
+      "parameters": {
+        "jsCode": "const x=$json;let code=409,status='ditolak',reason=x.reason||'action_not_eligible';\nif(reason==='unknown_order')code=404;\nelse if(['invalid_minutes_late','unsupported_event'].includes(reason))code=422;\nelse if(['refunded','issued'].includes(x.action_status)){code=200;status=x.action_status==='issued'?'voucher_issued':'refunded';reason=null;}\nelse if(['refund_review_required','voucher_not_pending'].includes(reason)){code=409;status='review_required';}\nelse if(x.claim_status==='unknown'||x.claim_status==='review'||x.action_status==='failed'){code=409;status='review_required';reason='payment_review_required';}\nelse if(x.action_status==='pending_approval'){code=202;status='pending_approval';reason=null;}\nelse if(x.claim_status==='sending'||['pending','approved'].includes(x.action_status)){code=202;status='processing';reason=null;}\nelse if(x.action_status==='rejected'){status='rejected';reason='finance_declined';}\nreturn [{json:{code,body:{status,order_id:x.order_id,...(x.kind?{kind:x.kind}:{}),...(x.amount!=null?{amount:Number(x.amount)}:{}),...(x.payment_ref?{payment_ref:x.payment_ref}:{}),...(reason?{alasan:reason}:{}),...(code===200?{replayed:true}:{})}}}];"
+      }
+    },
+    {
+      "id": "ec39538a-0fd6-495c-8617-2900413ab6a6",
+      "name": "Initial Stored Response Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        1930
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aec72d6e-269a-4ee7-ab55-81527194e8f3",
+              "leftValue": "={{ !$(\"Respond Pending Approval\").isExecuted }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ac8c7d39-9f91-4ea0-a9a6-e920e57640a1",
+      "name": "Respond Stored Action",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2000,
+        1960
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.body;const money=v=>'Rp'+Number(v).toLocaleString('id-ID');let message='';\nif(b.status==='refunded'||b.status==='voucher_issued')message=(b.status==='refunded'?'💸 Refund completed':'🎟️ Voucher issued')+'\\n\\n📋 Order: '+b.order_id+'\\n💰 Amount: '+money(b.amount)+'\\n🧾 Payment reference: '+b.payment_ref+'\\n\\n'+(b.replayed?'ℹ️ This request was already completed. We are showing the saved result. No additional payment was made.':'✅ The payment service confirmed this action.');\nelse if(b.status==='pending_approval')message='⏳ Refund waiting for Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund has been paid yet. Finance must approve or decline this request. The request remains pending until a decision is made.';\nelse if(b.status==='processing')message='⏳ Payment is being processed\\n\\n📋 Order: '+b.order_id+'\\n\\nAnother request is already handling this action. No additional payment has been started. Check the Refund or Compensation tab for its result.';\nelse if(b.status==='rejected')message='🚫 Refund declined by Finance\\n\\n📋 Order: '+b.order_id+'\\n💰 Requested refund: '+money(b.amount)+'\\n\\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed.';\nelse if(b.status==='review_required')message='⚠️ Payment needs investigation\\n\\n📋 Order: '+b.order_id+'\\n\\nWe cannot safely confirm the payment outcome. Do not start another payment. Ops must check the payment record and use the reviewed recovery process.';\nelse if(b.alasan==='unknown_order')message='🔎 Order not found\\n\\n📋 Order: '+b.order_id+'\\n\\nNo refund or voucher was created. Check the order ID in the Order tab, then send the event for an existing order.';\nelse if(b.alasan==='refund_not_eligible')message='🚫 This order does not qualify for a refund\\n\\n📋 Order: '+b.order_id+'\\n\\nA refund requires a failed order with a captured payment and a positive amount. Check the Order tab. No refund was issued by this request.';\nelse message='⚠️ Request could not be processed\\n\\nCheck the event type, order ID and required values. For a late delivery, the delay must be a positive number of minutes. No new payment was started by this invalid request.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      }
+    },
+    {
+      "id": "69c7108f-f1a5-4776-b74a-bfcca86d85af",
+      "name": "Invalid Decision Still Pending?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a4fa7e6-f1fc-4b69-8e66-8a14f52597ae",
+              "leftValue": "={{ $json.status === \"ignored\" && $json.reason === \"unauthorized_or_invalid_decision\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1700,
+        800
+      ]
+    }
+  ],
+  "connections": {
+    "Terima Event Kompensasi": {
+      "main": [
+        [
+          {
+            "node": "Ambil Order dan Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ambil Order dan Event": {
+      "main": [
+        [
+          {
+            "node": "Kebijakan Voucher dan Refund",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Kebijakan Voucher dan Refund": {
+      "main": [
+        [
+          {
+            "node": "Layak Diproses?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Layak Diproses?": {
+      "main": [
+        [
+          {
+            "node": "Catat Tindakan Idempotent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Invalid Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catat Tindakan Idempotent": {
+      "main": [
+        [
+          {
+            "node": "Tindakan Baru?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tindakan Baru?": {
+      "main": [
+        [
+          {
+            "node": "Perlu Finance?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Stored Action Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perlu Finance?": {
+      "main": [
+        [
+          {
+            "node": "Respond Pending Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recheck and Claim Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Minta Approval Tim Finance": {
+      "main": [
+        [
+          {
+            "node": "Tunggu Keputusan Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tunggu Keputusan Finance": {
+      "main": [
+        [
+          {
+            "node": "Simpan Keputusan Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Simpan Keputusan Finance": {
+      "main": [
+        [
+          {
+            "node": "Invalid Decision Still Pending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Menyetujui?": {
+      "main": [
+        [
+          {
+            "node": "Recheck and Claim Payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Panggil Payment Idempotent": {
+      "main": [
+        [
+          {
+            "node": "Catat Payment Selesai",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dead Letter Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catat Payment Selesai": {
+      "main": [
+        [
+          {
+            "node": "Initial HTTP Response Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Dead Letter Payment": {
+      "main": [
+        [
+          {
+            "node": "Initial Failure Response Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Recheck and Claim Payment": {
+      "main": [
+        [
+          {
+            "node": "Payment Claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Claimed?": {
+      "main": [
+        [
+          {
+            "node": "Panggil Payment Idempotent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Stored Action Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notifikasi Pelanggan": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Record Customer Notification Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Customer Notification Failure": {
+      "main": [
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Console delivery-late": {
+      "main": [
+        [
+          {
+            "node": "Ambil Order dan Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Console order-failed": {
+      "main": [
+        [
+          {
+            "node": "Ambil Order dan Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Respond Pending Approval": {
+      "main": [
+        [
+          {
+            "node": "Minta Approval Tim Finance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initial HTTP Response Needed?": {
+      "main": [
+        [
+          {
+            "node": "Respond Payment Completed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notifikasi Pelanggan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Payment Completed": {
+      "main": [
+        [
+          {
+            "node": "Notifikasi Pelanggan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initial Failure Response Needed?": {
+      "main": [
+        [
+          {
+            "node": "Respond Payment Uncertain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gagal Payment Business Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Payment Uncertain": {
+      "main": [
+        [
+          {
+            "node": "Gagal Payment Business Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Stored Action Result": {
+      "main": [
+        [
+          {
+            "node": "Build Stored Action Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stored Action Response": {
+      "main": [
+        [
+          {
+            "node": "Initial Stored Response Needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initial Stored Response Needed?": {
+      "main": [
+        [
+          {
+            "node": "Respond Stored Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Stored Action": {
+      "main": [
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invalid Decision Still Pending?": {
+      "main": [
+        [
+          {
+            "node": "Tunggu Keputusan Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finance Menyetujui?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "pinData": {},
+  "versionId": "e22a9908-bb58-4bcd-837e-39c356ec302f",
+  "tags": [
+    {
+      "updatedAt": "2026-12-08T15:40:57.517Z",
+      "createdAt": "2026-12-08T15:40:57.517Z",
+      "id": "H8MartMilestoneTag",
+      "name": "h8mart-milestone"
+    }
+  ]
+}

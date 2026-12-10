@@ -1,0 +1,132 @@
+"""Run against the isolated clone only. Uses container runtime secrets without printing them."""
+import subprocess,json,concurrent.futures,pathlib,time
+DB='h8mart_safeguard_test';results=[]
+def sql(q,owner=False):
+ cmd='psql -X -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d '+DB if owner else 'PGPASSWORD="$PG_WRITER_PASSWORD" psql -X -v ON_ERROR_STOP=1 -At -U ops_writer -d '+DB
+ p=subprocess.run(['docker','exec','-i','h8mart-ops-postgres-1','sh','-c',cmd],input=q,text=True,capture_output=True)
+ if p.returncode:raise RuntimeError(p.stderr)
+ return p.stdout.strip()
+def lit(x):return "'"+str(x).replace("'","''")+"'"
+def call(fn,*args):
+ vals=[lit(json.dumps(a))+'::jsonb' if isinstance(a,(dict,list)) else str(a) if isinstance(a,(int,float)) else lit(a) for a in args]
+ v=sql('SELECT ops.'+fn+'('+','.join(vals)+');');return json.loads(v) if v else None
+def check(name,test):
+ try:test();results.append({'test':name,'passed':True})
+ except Exception as e:results.append({'test':name,'passed':False,'error':str(e)[:500]});print('FAILED',name,str(e)[:200])
+def eq(a,b):assert a==b,(a,b)
+def stock(items,m='M001',ts=None,error=None):return call('apply_shop',{'merchant_id':m,'items':items,'error':error},ts or int(time.time()*1000),'isolated-test')
+def order(oid,items=None,m='M001',note=''):
+ return call('place_order',dict(event='order.created',order_id=oid,customer_id='C0100',merchant_id=m,customer_note=note,items=items if items is not None else [{'sku':'SKU-001','qty':2}]))
+sql("DELETE FROM ops.order_identity; DELETE FROM core.order_items WHERE order_id LIKE 'SAFE-%'; DELETE FROM core.orders WHERE order_id LIKE 'SAFE-%'; TRUNCATE ops.notice_outbox,ops.stock_reminders,ops.stock_gate,ops.product_confirmation,ops.order_identity,ops.payment_claims,ops.voucher_events,ops.merchant_scopes,ops.test_customer_chats RESTART IDENTITY CASCADE; INSERT INTO ops.test_customer_chats(customer_id,chat_id) VALUES('C0100',8795919880);",True)
+check('Never-confirmed shop returns 503',lambda:eq(order('SAFE-NEW')['code'],503))
+check('Reminder registered automatically',lambda:eq(sql("SELECT count(*) FROM ops.stock_reminders WHERE status='pending'"),'1'))
+check('Duplicate reminder retains one original deadline',lambda:(order('SAFE-NEW'),eq(sql('SELECT count(*) FROM ops.stock_reminders'),'1')))
+check('Valid stock confirms shop',lambda:eq(stock([{'sku':'SKU-001','qty':10},{'sku':'SKU-004','qty':8}],ts=100)['ok'],True))
+check('Valid order accepted',lambda:eq(order('SAFE-ACCEPT')['code'],200))
+check('Equivalent replay accepted',lambda:eq(order('SAFE-ACCEPT')['response']['replayed'],True))
+check('Changed note conflicts',lambda:eq(order('SAFE-ACCEPT',note='changed')['response']['alasan'],'order_id_conflict'))
+check('Changed quantity conflicts',lambda:eq(order('SAFE-ACCEPT',[{'sku':'SKU-001','qty':3}])['code'],409))
+check('Confirmed insufficient stock 409',lambda:eq(order('SAFE-SHORT',[{'sku':'SKU-001','qty':11}])['code'],409))
+check('Invalid quantity 422',lambda:eq(order('SAFE-ZERO',[{'sku':'SKU-001','qty':0}])['code'],422))
+check('Oversized aggregate quantity 422',lambda:eq(order('SAFE-OVER',[{'sku':'SKU-001','qty':2147483647},{'sku':'SKU-001','qty':1}])['code'],422))
+check('Duplicate SKU quantities combined',lambda:eq(order('SAFE-SUM',[{'sku':'sku-001','qty':5},{'sku':'SKU-001','qty':6}])['code'],409))
+check('Malformed stock blocks whole shop',lambda:eq(stock([{'sku':'SKU-001','qty':-1}],ts=200)['ok'],False))
+check('Bad stock preserves quantity',lambda:eq(sql("SELECT qty FROM core.merchant_stock s JOIN core.products p USING(product_id) WHERE merchant_id='M001' AND sku='SKU-001'"),'10'))
+check('Bad stock refuses new order',lambda:eq(order('SAFE-BLOCK')['code'],503))
+check('Accepted replay survives later blocking',lambda:eq(order('SAFE-ACCEPT')['code'],200))
+check('Valid partial response recovers returned product',lambda:eq(stock([{'sku':'SKU-004','qty':8}],ts=300)['ok'],True))
+check('Omitted rice remains 503',lambda:eq(order('SAFE-OMIT')['code'],503))
+check('Egg-only basket accepted',lambda:eq(order('SAFE-EGG',[{'sku':'SKU-004','qty':1}])['code'],200))
+check('Mixed basket refused whole',lambda:eq(order('SAFE-MIX',[{'sku':'SKU-004','qty':1},{'sku':'SKU-001','qty':1}])['code'],503))
+check('Old overlapping stock result ignored',lambda:eq(stock([{'sku':'SKU-001','qty':100}],ts=250)['stale_ignored'],True))
+check('No stale overwrite',lambda:eq(order('SAFE-STILL-OMIT')['code'],503))
+check('Empty response blocks rather than zeroes',lambda:eq(stock([],ts=400)['ok'],False))
+check('Duplicate stock SKU blocks',lambda:eq(stock([{'sku':'SKU-001','qty':2},{'sku':'sku-001','qty':4}],ts=500)['ok'],False))
+check('Recovery sufficient for reminders',lambda:eq(stock([{'sku':'SKU-001','qty':10},{'sku':'SKU-004','qty':8}],ts=600)['ok'],True))
+def concurrent_orders():
+ with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:r=list(ex.map(lambda _:order('SAFE-CONCURRENT'),range(8)))
+ eq([x['code'] for x in r],[200]*8);eq(sql("SELECT count(*) FROM core.orders WHERE order_id='SAFE-CONCURRENT'"),'1')
+check('Eight simultaneous replays create one order',concurrent_orders)
+check('Unknown SKU creates no reminder',lambda:eq(order('SAFE-UNKNOWN',[{'sku':'NO-SUCH','qty':1}])['response']['alasan'],'unknown_product'))
+# Isolate outbox to test reminders without sending actual Telegram.
+sql("DELETE FROM ops.notice_outbox; UPDATE ops.stock_reminders SET status='expired';",True)
+order('SAFE-REMINDER',m='M002')
+stock([{'sku':'SKU-001','qty':1}],m='M002',ts=700)
+check('Insufficient recovered stock sends no reminder',lambda:eq(call('claim_notice'),None))
+stock([{'sku':'SKU-001','qty':3}],m='M002',ts=800)
+check('Available reminder claimed once',lambda:eq(call('claim_notice')['kind'],'stock_recovery'))
+check('Claimed reminder not claimed twice',lambda:eq(call('claim_notice'),None))
+sql("SELECT ops.finish_notice(id,false,NULL) FROM ops.notice_outbox WHERE kind='stock_recovery';")
+check('Uncertain delivery marks reminder unknown',lambda:eq(sql("SELECT status FROM ops.stock_reminders WHERE merchant_id='M002' ORDER BY id DESC LIMIT 1"),'unknown'))
+check('Uncertain delivery alerts Ops',lambda:eq(call('claim_notice')['kind'],'ops'))
+sql("UPDATE ops.notice_outbox SET status='sent';",True)
+order('SAFE-EXPIRE',m='M003');sql("UPDATE ops.stock_reminders SET expires_at=clock_timestamp()-interval '1 second' WHERE status='pending'",True)
+stock([{'sku':'SKU-001','qty':20}],m='M003',ts=900)
+check('Expired reminders never sent',lambda:eq(call('claim_notice'),None))
+check('Expiry stored',lambda:eq(sql("SELECT status FROM ops.stock_reminders WHERE merchant_id='M003' ORDER BY id DESC LIMIT 1"),'expired'))
+# Real claim concurrency tests, using isolated existing fixture copies.
+sql("UPDATE core.orders SET status='failed',payment_status='captured',total_amount=296000 WHERE order_id='HM-SP-004'; DELETE FROM ops.refund_actions WHERE order_id='HM-SP-004';",True)
+check('Large refund requires approval',lambda:eq(call('prepare_action',{'event':'order.failed','order_id':'HM-SP-004'},'test')['approval'],True))
+sql("UPDATE core.orders SET total_amount=300000 WHERE order_id='HM-SP-004'",True)
+check('Changed refund amount stops approval',lambda:eq(call('finance_decision','h8mart-refund-HM-SP-004','approve','8795919880')['status'],'failed'))
+check('Mismatch cannot claim payment',lambda:eq(call('claim_payment','h8mart-refund-HM-SP-004','test')['pay'],False))
+sql("UPDATE core.orders SET total_amount=296000 WHERE order_id='HM-SP-004'; DELETE FROM ops.refund_actions WHERE order_id='HM-SP-004';",True)
+call('prepare_action',{'event':'order.failed','order_id':'HM-SP-004'},'test')
+check('Unauthorized Finance actor rejected',lambda:eq(call('finance_decision','h8mart-refund-HM-SP-004','approve','999')['status'],'ignored'))
+check('Valid Finance approves',lambda:eq(call('finance_decision','h8mart-refund-HM-SP-004','approve','8795919880')['status'],'approved'))
+def pay_concurrent():
+ with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:r=list(ex.map(lambda _:call('claim_payment','h8mart-refund-HM-SP-004','test'),range(6)))
+ eq(sum(x['pay'] for x in r),1)
+check('Simultaneous payment claims have one winner',pay_concurrent)
+check('Payment complete records ledger',lambda:eq(call('complete_payment','h8mart-refund-HM-SP-004','RF-ISOLATED')['payment_ref'],'RF-ISOLATED'))
+check('Completed refund cannot pay again',lambda:eq(call('claim_payment','h8mart-refund-HM-SP-004','test')['pay'],False))
+check('Old approve cannot reverse final decision',lambda:eq(call('finance_decision','h8mart-refund-HM-SP-004','approve','8795919880')['status'],'ignored'))
+# Each voucher boundary uses a different fixture row in the clone.
+for oid,delay,amt in [('HM-SP-001',15,10000),('HM-SP-002',15.1,20000),('HM-SP-003',30,20000),('HM-SP-005',30.1,30000)]:
+ sql('DELETE FROM ops.compensations WHERE order_id='+lit(oid),True)
+ check('Voucher boundary '+str(delay),lambda oid=oid,delay=delay,amt=amt:eq(call('prepare_action',{'event':'delivery.late','order_id':oid,'minutes_late':delay},'test')['amount'],amt))
+check('Invalid negative delay skipped',lambda:eq(call('prepare_action',{'event':'delivery.late','order_id':'HM-SP-001','minutes_late':-1},'test')['skip'],True))
+check('Repeated increased delay creates no voucher',lambda:eq(call('prepare_action',{'event':'delivery.late','order_id':'HM-SP-001','minutes_late':40},'test')['created'],False))
+check('Increased delay recorded for Ops',lambda:eq(sql("SELECT count(*) FROM ops.notice_outbox WHERE event_key='voucher-delay:HM-SP-001:40'"),'1'))
+# Scoped MCP uses a database-enforced capability.
+sql("INSERT INTO ops.merchant_scopes VALUES('isolated-capability','M003',clock_timestamp()+interval '1 hour')",True)
+check('Scope permits only authorized merchant',lambda:eq(sql("SELECT ops.authorized_merchant('isolated-capability','M003')"),'M003'))
+def denied():
+ try:sql("SELECT ops.authorized_merchant('isolated-capability','M005')")
+ except RuntimeError as e:assert 'Merchant scope denied' in str(e);return
+ raise AssertionError('Cross-merchant scope accepted')
+check('Cross-merchant tool parameter rejected',denied)
+# Written-policy and commit-time regressions from the Milestone 2 feedback.
+sql("DELETE FROM ops.payment_claims WHERE order_id='HM-SP-004'; DELETE FROM ops.refund_actions WHERE order_id='HM-SP-004'; UPDATE core.orders SET status='failed',payment_status='captured',total_amount=100000 WHERE order_id='HM-SP-004'",True)
+check('Exactly 100000 is automatic',lambda:eq(call('prepare_action',{'event':'order.failed','order_id':'HM-SP-004'},'test')['approval'],False))
+sql("DELETE FROM ops.refund_actions WHERE order_id='HM-SP-004'; UPDATE core.orders SET total_amount=100001 WHERE order_id='HM-SP-004'",True)
+check('100001 requires Finance',lambda:eq(call('prepare_action',{'event':'order.failed','order_id':'HM-SP-004'},'test')['approval'],True))
+check('Unknown decision cannot approve',lambda:eq(call('finance_decision','h8mart-refund-HM-SP-004','yes','8795919880')['status'],'ignored'))
+check('Missing decision cannot approve',lambda:eq(json.loads(sql("SELECT ops.finance_decision('h8mart-refund-HM-SP-004',NULL,'8795919880')"))['status'],'ignored'))
+sql("UPDATE ops.refund_actions SET requested_at=clock_timestamp()-interval '3 days' WHERE order_id='HM-SP-004'",True)
+check('Finance has no business time expiry',lambda:eq(call('finance_decision','h8mart-refund-HM-SP-004','approve','8795919880')['status'],'approved'))
+sql("UPDATE core.orders SET payment_status='refunded' WHERE order_id='HM-SP-004'",True)
+check('Eligibility rechecked immediately before payment',lambda:eq(call('claim_payment','h8mart-refund-HM-SP-004','test')['pay'],False))
+# Stopped schedules warn separately but do not age-expire confirmed gates.
+sql("UPDATE ops.stock_gate SET last_success=clock_timestamp()-interval '4 days' WHERE merchant_id='M001'; UPDATE ops.product_confirmation SET confirmed_at=clock_timestamp()-interval '4 days' WHERE merchant_id='M001'",True)
+check('Schedule freeze does not expire confirmed shops',lambda:eq(order('SAFE-FROZEN')['code'],200))
+check('Single positive-to-zero transition identified',lambda:eq(stock([{'sku':'SKU-001','qty':0}],ts=1200)['new_stockouts'],1))
+check('Already-zero is not another new stockout',lambda:eq(stock([{'sku':'SKU-001','qty':0}],ts=1300)['new_stockouts'],0))
+check('Unknown merchant rejected',lambda:eq(order('SAFE-NOMERCHANT',m='M999')['code'],422))
+check('Whitespace SKU rejected',lambda:eq(order('SAFE-WHITESPACE',[{'sku':'   ','qty':1}])['code'],422))
+check('String quantity rejected in order contract',lambda:eq(order('SAFE-STRING',[{'sku':'SKU-001','qty':'1'}])['code'],422))
+sql("DELETE FROM ops.payment_claims WHERE order_id='HM-SP-004'; DELETE FROM ops.refund_actions WHERE order_id='HM-SP-004'; UPDATE core.orders SET payment_status='captured' WHERE order_id='HM-SP-004'",True)
+call('prepare_action',{'event':'order.failed','order_id':'HM-SP-004'},'test')
+def competing_finance():
+ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+  rs=list(ex.map(lambda d:call('finance_decision','h8mart-refund-HM-SP-004',d,'8795919880'),['approve','decline']))
+ eq(sum(r['status']=='ignored' for r in rs),1)
+ assert any(r['status'] in ('approved','rejected') for r in rs)
+check('Concurrent Approve and Decline produce one decision',competing_finance)
+# Reader cannot write, mint scopes, or inspect private tester mapping.
+check('Reader cannot insert orders',lambda:eq(sql("SELECT has_table_privilege('mcp_reader','core.orders','INSERT')"),'f'))
+check('Reader cannot read private scopes',lambda:eq(sql("SELECT has_table_privilege('mcp_reader','ops.merchant_scopes','SELECT')"),'f'))
+check('Reader cannot read test customer mapping',lambda:eq(sql("SELECT has_table_privilege('mcp_reader','ops.test_customer_chats','SELECT')"),'f'))
+path=pathlib.Path('h8mart-ops/evidence/safeguards/01-database-tests.json');path.write_text(json.dumps({'database':DB,'live_data_changed':False,'results':results,'passed':sum(x['passed'] for x in results),'total':len(results)},indent=2))
+print(sum(x['passed'] for x in results),'/',len(results),'passed')
+if not all(x['passed'] for x in results):raise SystemExit(1)

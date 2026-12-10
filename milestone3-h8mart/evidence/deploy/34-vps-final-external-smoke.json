@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-12-10T17:04:32.250044+07:00",
+  "environment": "VPS",
+  "validated_domain_tls": true,
+  "checks": [
+    {
+      "path": "/healthz",
+      "http": 200
+    },
+    {
+      "path": "/console",
+      "http": 401
+    },
+    {
+      "path": "/mcp/h8mart-merchant-tools",
+      "http": 403
+    },
+    {
+      "path": "/webhook/h8mart-vps-stock-check-20261210",
+      "http": 404
+    },
+    {
+      "path": "/webhook/h8mart-vps-digest-check-20261210",
+      "http": 404
+    },
+    {
+      "path": "/webhook/h8mart-vps-controlled-error-20261210",
+      "http": 404
+    },
+    {
+      "path": "/webhook/h8mart-order-created",
+      "http": 403
+    },
+    {
+      "path": "/webhook/h8mart-merchant-question",
+      "http": 403
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "decision": "approve",
+    "order_id": "LOCAL-FINAL-APPROVE-2c8b56",
+    "execution_id": 628,
+    "ledger_status": "refunded",
+    "payment_call_delta": 1,
+    "replay_code": 200,
+    "response_status": "refunded",
+    "passed": true
+  },
+  {
+    "test": "approve repeated resume URL does not pay again",
+    "passed": true
+  },
+  {
+    "decision": "decline",
+    "order_id": "LOCAL-FINAL-DECLINE-fde776",
+    "execution_id": 631,
+    "ledger_status": "rejected",
+    "payment_call_delta": 0,
+    "replay_code": 409,
+    "response_status": "rejected",
+    "passed": true
+  },
+  {
+    "test": "decline repeated resume URL does not pay again",
+    "passed": true
+  }
+]

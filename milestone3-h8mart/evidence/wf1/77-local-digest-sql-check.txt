@@ -1,0 +1,21 @@
+LOCAL INDEPENDENT DIGEST SQL CHECK — 10 December 2026
+Read-only queries against existing local data; no new digest run or Telegram send.
+Reference date is core.data_info.hari_data_terakhir (2026-12-02).
+
+QUERY 1:
+SELECT count(*), count(*) FILTER (WHERE status IN ('cancelled','failed'))
+FROM core.orders
+WHERE order_date=(SELECT hari_data_terakhir FROM core.data_info);
+ACTUAL: 162 total orders | 25 cancelled/failed
+CANCEL RATE: round(100 * 25 / 162, 2) = 15.43%
+
+QUERY 2:
+SELECT count(*), count(*) FILTER (WHERE actual_minutes<=promised_minutes)
+FROM core.deliveries d JOIN core.orders o USING(order_id)
+WHERE o.order_date=(SELECT hari_data_terakhir FROM core.data_info);
+ACTUAL: 134 deliveries | 111 on time
+SLA RATE: round(100 * 111 / 134, 2) = 82.84%
+
+Matches the saved digest execution 713. MCP cancellation reasons are verified
+separately in safeguards/34-visible-digest-checks.json. These terminal results
+are recorded as text and are not a SQL-client screenshot.

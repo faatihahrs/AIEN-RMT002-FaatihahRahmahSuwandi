@@ -1,0 +1,10 @@
+{
+  "scenario": "Provider succeeded; acknowledgement/ledger recording interrupted (scripted), then operator-reviewed reconciliation",
+  "original_reference": "RF-00003",
+  "retry_reference": "RF-00003",
+  "replayed": true,
+  "same_key_and_amount": true,
+  "unreviewed_retry_refused": true,
+  "ledger_saved": true,
+  "mock_restarted_during_test": false
+}

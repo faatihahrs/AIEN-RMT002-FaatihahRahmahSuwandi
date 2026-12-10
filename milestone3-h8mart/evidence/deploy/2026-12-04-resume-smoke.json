@@ -1,0 +1,22 @@
+[
+  {
+    "path": "h8mart-order-created",
+    "status": 200,
+    "body": {
+      "status": "diterima",
+      "order_id": "HM-TEST-001"
+    }
+  },
+  {
+    "path": "h8mart-merchant-question",
+    "status": 200,
+    "body": {
+      "status": "dijawab",
+      "jawaban": "Pada hari data terakhir, 2026-12-02, tercatat 15 order masuk dan 6 order terkirim.",
+      "data_dipakai": [
+        "KPI Merchant M003 untuk report_date 2026-12-02: total_orders=15; delivered=6."
+      ],
+      "confidence": 0.99
+    }
+  }
+]

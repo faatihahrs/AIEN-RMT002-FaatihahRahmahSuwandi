@@ -1,0 +1,128 @@
+{
+  "environment": "VPS",
+  "source": "user supplied terminal results",
+  "checks": {
+    "accepted": {
+      "http": 200,
+      "body": {
+        "status": "diterima",
+        "order_id": "VPS-ORDER-CLOSE-20261210-OK",
+        "message": "🛒 Order accepted\n\n📋 Order: VPS-ORDER-CLOSE-20261210-OK\n\n✅ The order was saved after checking confirmed stock."
+      }
+    },
+    "equivalent_replay": {
+      "http": 200,
+      "body": {
+        "status": "diterima",
+        "order_id": "VPS-ORDER-CLOSE-20261210-OK",
+        "replayed": true,
+        "message": "🛒 Order accepted\n\n📋 Order: VPS-ORDER-CLOSE-20261210-OK\n\nℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created."
+      }
+    },
+    "changed_identity": {
+      "http": 200,
+      "body": {
+        "status": "diterima",
+        "order_id": "VPS-ORDER-CLOSE-20261210-OK",
+        "replayed": true,
+        "message": "🛒 Order accepted\n\n📋 Order: VPS-ORDER-CLOSE-20261210-OK\n\nℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created."
+      }
+    },
+    "low_stock": {
+      "http": 200,
+      "body": {
+        "status": "diterima",
+        "warning": "stok_menipis",
+        "order_id": "VPS-ORDER-CLOSE-20261210-LOW",
+        "message": "🛒 Order accepted\n\n📋 Order: VPS-ORDER-CLOSE-20261210-LOW\n\n✅ The order was saved after checking confirmed stock.\n\n⚠️ Stock is running low for one or more products."
+      }
+    },
+    "shortage": {
+      "http": 409,
+      "body": {
+        "item": [
+          {
+            "sku": "SKU-007",
+            "diminta": 1,
+            "tersedia": 0
+          }
+        ],
+        "alasan": "stok_habis",
+        "status": "ditolak",
+        "message": "📦 Not enough confirmed stock\n\nYour order was not created.\n\n• SKU-007: requested 1, available 0.\n\nTry a smaller quantity or check again after the next stock update."
+      }
+    },
+    "unconfirmed_stock": {
+      "http": 503,
+      "body": {
+        "reason": "stock_unconfirmed",
+        "status": "temporarily_unavailable",
+        "message": "⏳ Shop stock is temporarily unconfirmed\n\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.",
+        "notification_registered": false
+      }
+    },
+    "accepted_identity_count": "1",
+    "cross_merchant_guard": {
+      "http": 200,
+      "body": {
+        "status": "eskalasi_cs",
+        "jawaban": "🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #8\n\nCS akan meninjau pertanyaanmu. Saya belum dapat memberi jawaban yang dapat dipastikan dari data atau kewenangan yang tersedia. Tidak ada kompensasi atau refund yang dijanjikan.",
+        "data_dipakai": [],
+        "confidence": 0,
+        "alasan": "Permintaan akses merchant lain"
+      }
+    },
+    "purchase_to_cs": {
+      "http": 200,
+      "body": {
+        "status": "eskalasi_cs",
+        "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: kamu meminta 100 unit, tetapi stok terkonfirmasi hanya 40 unit (kurang 60).\n• Es Krim Cup: permintaan 10 unit masih cukup menurut stok terkonfirmasi 35 unit.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #9\n\nCS akan meninjau permintaanmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+        "data_dipakai": [
+          "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=40, confirmed=true, available_qty=40, confirmed_at=2026-12-10T16:26:01.836021+07:00",
+          "SKU-025 Es Krim Cup: saved_qty=35, confirmed=true, available_qty=35, confirmed_at=2026-12-10T16:26:01.836861+07:00"
+        ],
+        "confidence": 0.95,
+        "alasan": "Permintaan pembelian: perlu bantuan CS"
+      }
+    },
+    "purchase_order_count_delta": 0,
+    "purchase_payment_call_delta": 0,
+    "reader_insert_permission": "f",
+    "finance_replay_APPROVE": {
+      "http": 409,
+      "body": {
+        "status": "rejected",
+        "order_id": "VPS-CLOSE-20261210-APPROVE",
+        "kind": "refund",
+        "amount": 100001,
+        "alasan": "finance_declined",
+        "message": "🚫 Refund declined by Finance\n\n📋 Order: VPS-CLOSE-20261210-APPROVE\n💰 Requested refund: Rp100.001\n\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed."
+      }
+    },
+    "finance_replay_DECLINE": {
+      "http": 200,
+      "body": {
+        "status": "refunded",
+        "order_id": "VPS-CLOSE-20261210-DECLINE",
+        "kind": "refund",
+        "amount": 100001,
+        "payment_ref": "RF-00002",
+        "replayed": true,
+        "message": "💸 Refund completed\n\n📋 Order: VPS-CLOSE-20261210-DECLINE\n💰 Amount: Rp100.001\n🧾 Payment reference: RF-00002\n\nℹ️ This request was already completed. We are showing the saved result. No additional payment was made."
+      }
+    },
+    "finance_replay_payment_call_delta": 0,
+    "payment_calls_final": 3,
+    "finance_ledger": "[{\"order_id\":\"VPS-CLOSE-20261210-APPROVE\",\"status\":\"rejected\",\"amount\":100001,\"payment_ref\":null}, \n {\"order_id\":\"VPS-CLOSE-20261210-AUTO\",\"status\":\"refunded\",\"amount\":80000,\"payment_ref\":\"RF-00001\"}, \n {\"order_id\":\"VPS-CLOSE-20261210-DECLINE\",\"status\":\"refunded\",\"amount\":100001,\"payment_ref\":\"RF-00002\"}]"
+  },
+  "review_note": "Changing total_amount alone is not an identity change: totals are server-derived. Corrected changed-quantity conflict test is pending.",
+  "private_purchase_chat": {
+    "merchant": "M003",
+    "soap_available": 22,
+    "soap_requested": 100,
+    "soap_shortage": 78,
+    "ice_cream_available": 17,
+    "ice_cream_requested": 10,
+    "cs_ticket": 10
+  }
+}

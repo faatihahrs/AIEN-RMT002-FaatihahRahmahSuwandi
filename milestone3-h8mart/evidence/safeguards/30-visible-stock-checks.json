@@ -1,0 +1,94 @@
+{
+  "environment": "local n8n only",
+  "method": "Actual IF and Code nodes in isolated authenticated n8n routing workflow; no business writes or notifications",
+  "checks": [
+    {
+      "test": "Visible routing",
+      "failed_shop": false,
+      "duration_ms": 6000,
+      "new_stockout": false,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": false,
+      "duration_ms": 6000,
+      "new_stockout": true,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": false,
+      "duration_ms": 30000,
+      "new_stockout": false,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": false,
+      "duration_ms": 30000,
+      "new_stockout": true,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": false,
+      "duration_ms": 30001,
+      "new_stockout": false,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": false,
+      "duration_ms": 30001,
+      "new_stockout": true,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": true,
+      "duration_ms": 6000,
+      "new_stockout": false,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": true,
+      "duration_ms": 6000,
+      "new_stockout": true,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": true,
+      "duration_ms": 30000,
+      "new_stockout": false,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": true,
+      "duration_ms": 30000,
+      "new_stockout": true,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": true,
+      "duration_ms": 30001,
+      "new_stockout": false,
+      "passed": true
+    },
+    {
+      "test": "Visible routing",
+      "failed_shop": true,
+      "duration_ms": 30001,
+      "new_stockout": true,
+      "passed": true
+    },
+    {
+      "test": "Temporary test endpoint rejects missing auth",
+      "passed": true
+    }
+  ]
+}

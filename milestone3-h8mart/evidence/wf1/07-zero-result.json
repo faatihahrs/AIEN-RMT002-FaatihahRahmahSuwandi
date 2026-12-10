@@ -1,0 +1,2309 @@
+{
+  "status": "error",
+  "result": {
+    "error": {
+      "level": "info",
+      "shouldReport": false,
+      "description": null,
+      "tags": {},
+      "name": "WrappedExecutionError",
+      "lineNumber": 1,
+      "message": "merchant_id=ALL; Sinkron 0 Baris [line 1]",
+      "stack": "WrappedExecutionError: merchant_id=ALL; Sinkron 0 Baris [line 1]\n    at throwExecutionError (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/Code/throw-execution-error.ts:11:9)\n    at JsTaskRunnerSandbox.runCodeAllItems (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/Code/JsTaskRunnerSandbox.ts:46:23)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/Code/Code.node.ts:219:8)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1154:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1456:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2383:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2864:11"
+    },
+    "runData": {
+      "Test Sinkron Manual": [
+        {
+          "startTime": 1796280094496,
+          "executionIndex": 0,
+          "source": [],
+          "hints": [],
+          "executionTime": 1,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {},
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Mulai Sinkron": [
+        {
+          "startTime": 1796280094498,
+          "executionIndex": 1,
+          "source": [
+            {
+              "previousNode": "Test Sinkron Manual",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 908,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "started_ms": 1796280095405,
+                    "slow_threshold_ms": 30000
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Ambil Daftar Merchant": [
+        {
+          "startTime": 1796280095406,
+          "executionIndex": 2,
+          "source": [
+            {
+              "previousNode": "Mulai Sinkron",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 41,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M001"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M002"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M003"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M004"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M005"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M006"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M007"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M008"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M009"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M010"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M011"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "merchant_id": "M012"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Loop Per Merchant": [
+        {
+          "startTime": 1796280095447,
+          "executionIndex": 3,
+          "source": [
+            {
+              "previousNode": "Ambil Daftar Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 1,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M001"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095507,
+          "executionIndex": 8,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M002"
+                  },
+                  "pairedItem": {
+                    "item": 1,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095527,
+          "executionIndex": 13,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 1
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M003"
+                  },
+                  "pairedItem": {
+                    "item": 2,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095546,
+          "executionIndex": 18,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 2
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M004"
+                  },
+                  "pairedItem": {
+                    "item": 3,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096582,
+          "executionIndex": 23,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 3
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M005"
+                  },
+                  "pairedItem": {
+                    "item": 4,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096599,
+          "executionIndex": 28,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 4
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M006"
+                  },
+                  "pairedItem": {
+                    "item": 5,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096618,
+          "executionIndex": 33,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 5
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M007"
+                  },
+                  "pairedItem": {
+                    "item": 6,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099151,
+          "executionIndex": 38,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 6
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M008"
+                  },
+                  "pairedItem": {
+                    "item": 7,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099179,
+          "executionIndex": 43,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 7
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M009"
+                  },
+                  "pairedItem": {
+                    "item": 8,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101225,
+          "executionIndex": 48,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 8
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M010"
+                  },
+                  "pairedItem": {
+                    "item": 9,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101240,
+          "executionIndex": 53,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 9
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M011"
+                  },
+                  "pairedItem": {
+                    "item": 10,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101259,
+          "executionIndex": 58,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 10
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [],
+              [
+                {
+                  "json": {
+                    "merchant_id": "M012"
+                  },
+                  "pairedItem": {
+                    "item": 11,
+                    "sourceOverwrite": {
+                      "previousNode": "Ambil Daftar Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101274,
+          "executionIndex": 63,
+          "source": [
+            {
+              "previousNode": "Teruskan Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 11
+            }
+          ],
+          "hints": [],
+          "executionTime": 0,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M001"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 0
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M002"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 1
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M003"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 2
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M004"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 3
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M005"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 4
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M006"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 5
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M007"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 6
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M008"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 7
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": "{\"message\":\"500 - \\\"{\\\\\\\"error\\\\\\\":\\\\\\\"internal_error\\\\\\\",\\\\\\\"hint\\\\\\\":\\\\\\\"merchant M009 selalu gagal\\\\\\\"}\\\"\",\"name\":\"AxiosError\",\"stack\":\"AxiosError: Request failed with status code 500\\n    at settle (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:2530:12)\\n    at RedirectableRequest.handleResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:4731:9)\\n    at RedirectableRequest.emit (node:events:526:24)\\n    at RedirectableRequest._processResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:424:10)\\n    at ClientRequest.RedirectableRequest._onNativeResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:109:12)\\n    at ClientRequest.wrapper (node:events:639:12)\\n    at ClientRequest.emit (node:events:514:20)\\n    at HTTPParser.parserOnIncomingClient (node:_http_client:1002:27)\\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\\n    at Socket.socketOnData (node:_http_client:837:22)\\n    at Axios.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:6308:43)\\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at requestWithResponseLimit (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:38:10)\\n    at invokeAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:16:10)\\n    at executeLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:84:6)\\n    at Object.requestLegacy (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/outbound-http.ts:228:13)\\n    at proxyRequestToAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/legacy-request-adapter.ts:28:9)\\n    at Object.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/factory.ts:167:11)\",\"code\":\"ERR_BAD_RESPONSE\",\"status\":500}",
+                    "items": [],
+                    "merchant_id": "M009"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 8
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M010"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 9
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M011"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 10
+                    },
+                    "item": 0
+                  }
+                },
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M012"
+                  },
+                  "pairedItem": {
+                    "sourceOverwrite": {
+                      "previousNode": "Teruskan Hasil Merchant",
+                      "previousNodeOutput": 0,
+                      "previousNodeRun": 11
+                    },
+                    "item": 0
+                  }
+                }
+              ],
+              []
+            ]
+          }
+        }
+      ],
+      "Ambil Stok Merchant API": [
+        {
+          "startTime": 1796280095448,
+          "executionIndex": 4,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 26,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M001",
+                    "as_of": "2026-12-03T06:41:35.467Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095507,
+          "executionIndex": 9,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 1
+            }
+          ],
+          "hints": [],
+          "executionTime": 6,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M002",
+                    "as_of": "2026-12-03T06:41:35.511Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095527,
+          "executionIndex": 14,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 2
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M003",
+                    "as_of": "2026-12-03T06:41:35.531Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095546,
+          "executionIndex": 19,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 3
+            }
+          ],
+          "hints": [],
+          "executionTime": 1024,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M004",
+                    "as_of": "2026-12-03T06:41:36.567Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096582,
+          "executionIndex": 24,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 4
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M005",
+                    "as_of": "2026-12-03T06:41:36.585Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096599,
+          "executionIndex": 29,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 5
+            }
+          ],
+          "hints": [],
+          "executionTime": 6,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M006",
+                    "as_of": "2026-12-03T06:41:36.603Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096618,
+          "executionIndex": 34,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 6
+            }
+          ],
+          "hints": [],
+          "executionTime": 2510,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M007",
+                    "as_of": "2026-12-03T06:41:39.123Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099151,
+          "executionIndex": 39,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 7
+            }
+          ],
+          "hints": [],
+          "executionTime": 10,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M008",
+                    "as_of": "2026-12-03T06:41:39.159Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099179,
+          "executionIndex": 44,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 8
+            }
+          ],
+          "hints": [],
+          "executionTime": 2027,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": {
+                      "message": "500 - \"{\\\"error\\\":\\\"internal_error\\\",\\\"hint\\\":\\\"merchant M009 selalu gagal\\\"}\"",
+                      "name": "AxiosError",
+                      "stack": "AxiosError: Request failed with status code 500\n    at settle (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:2530:12)\n    at RedirectableRequest.handleResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:4731:9)\n    at RedirectableRequest.emit (node:events:526:24)\n    at RedirectableRequest._processResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:424:10)\n    at ClientRequest.RedirectableRequest._onNativeResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:109:12)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at HTTPParser.parserOnIncomingClient (node:_http_client:1002:27)\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\n    at Socket.socketOnData (node:_http_client:837:22)\n    at Axios.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:6308:43)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at requestWithResponseLimit (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:38:10)\n    at invokeAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:16:10)\n    at executeLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:84:6)\n    at Object.requestLegacy (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/outbound-http.ts:228:13)\n    at proxyRequestToAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/legacy-request-adapter.ts:28:9)\n    at Object.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/factory.ts:167:11)",
+                      "code": "ERR_BAD_RESPONSE",
+                      "status": 500
+                    },
+                    "details": {
+                      "message": "The service was not able to process your request",
+                      "description": "internal_error",
+                      "httpCode": "500",
+                      "body": {
+                        "error": "internal_error",
+                        "hint": "merchant M009 selalu gagal"
+                      },
+                      "context": {
+                        "itemIndex": 0
+                      }
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101225,
+          "executionIndex": 49,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 9
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M010",
+                    "as_of": "2026-12-03T06:41:41.228Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101240,
+          "executionIndex": 54,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 10
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M011",
+                    "as_of": "2026-12-03T06:41:41.244Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101259,
+          "executionIndex": 59,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 1,
+              "previousNodeRun": 11
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M012",
+                    "as_of": "2026-12-03T06:41:41.262Z",
+                    "items": []
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Bungkus Hasil Merchant": [
+        {
+          "startTime": 1796280095474,
+          "executionIndex": 5,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 18,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M001",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095513,
+          "executionIndex": 10,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 1
+            }
+          ],
+          "hints": [],
+          "executionTime": 6,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M002",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095532,
+          "executionIndex": 15,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 2
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M003",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096570,
+          "executionIndex": 20,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 3
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M004",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096587,
+          "executionIndex": 25,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 4
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M005",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096605,
+          "executionIndex": 30,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 5
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M006",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099128,
+          "executionIndex": 35,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 6
+            }
+          ],
+          "hints": [],
+          "executionTime": 13,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M007",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099161,
+          "executionIndex": 40,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 7
+            }
+          ],
+          "hints": [],
+          "executionTime": 8,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M008",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101206,
+          "executionIndex": 45,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 8
+            }
+          ],
+          "hints": [],
+          "executionTime": 7,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M009",
+                    "items": [],
+                    "error": "{\"message\":\"500 - \\\"{\\\\\\\"error\\\\\\\":\\\\\\\"internal_error\\\\\\\",\\\\\\\"hint\\\\\\\":\\\\\\\"merchant M009 selalu gagal\\\\\\\"}\\\"\",\"name\":\"AxiosError\",\"stack\":\"AxiosError: Request failed with status code 500\\n    at settle (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:2530:12)\\n    at RedirectableRequest.handleResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:4731:9)\\n    at RedirectableRequest.emit (node:events:526:24)\\n    at RedirectableRequest._processResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:424:10)\\n    at ClientRequest.RedirectableRequest._onNativeResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:109:12)\\n    at ClientRequest.wrapper (node:events:639:12)\\n    at ClientRequest.emit (node:events:514:20)\\n    at HTTPParser.parserOnIncomingClient (node:_http_client:1002:27)\\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\\n    at Socket.socketOnData (node:_http_client:837:22)\\n    at Axios.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:6308:43)\\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at requestWithResponseLimit (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:38:10)\\n    at invokeAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:16:10)\\n    at executeLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:84:6)\\n    at Object.requestLegacy (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/outbound-http.ts:228:13)\\n    at proxyRequestToAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/legacy-request-adapter.ts:28:9)\\n    at Object.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/factory.ts:167:11)\",\"code\":\"ERR_BAD_RESPONSE\",\"status\":500}"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101229,
+          "executionIndex": 50,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 9
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M010",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101245,
+          "executionIndex": 55,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 10
+            }
+          ],
+          "hints": [],
+          "executionTime": 6,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M011",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101263,
+          "executionIndex": 60,
+          "source": [
+            {
+              "previousNode": "Ambil Stok Merchant API",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 11
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "merchant_id": "M012",
+                    "items": [],
+                    "error": null
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Catat Kegagalan Merchant": [
+        {
+          "startTime": 1796280095492,
+          "executionIndex": 6,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 10,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M001"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095519,
+          "executionIndex": 11,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 1
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M002"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095538,
+          "executionIndex": 16,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 2
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M003"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096575,
+          "executionIndex": 21,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 3
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M004"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096592,
+          "executionIndex": 26,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 4
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M005"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096610,
+          "executionIndex": 31,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 5
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M006"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099141,
+          "executionIndex": 36,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 6
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M007"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099169,
+          "executionIndex": 41,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 7
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M008"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101213,
+          "executionIndex": 46,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 8
+            }
+          ],
+          "hints": [],
+          "executionTime": 7,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": "{\"message\":\"500 - \\\"{\\\\\\\"error\\\\\\\":\\\\\\\"internal_error\\\\\\\",\\\\\\\"hint\\\\\\\":\\\\\\\"merchant M009 selalu gagal\\\\\\\"}\\\"\",\"name\":\"AxiosError\",\"stack\":\"AxiosError: Request failed with status code 500\\n    at settle (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:2530:12)\\n    at RedirectableRequest.handleResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:4731:9)\\n    at RedirectableRequest.emit (node:events:526:24)\\n    at RedirectableRequest._processResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:424:10)\\n    at ClientRequest.RedirectableRequest._onNativeResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:109:12)\\n    at ClientRequest.wrapper (node:events:639:12)\\n    at ClientRequest.emit (node:events:514:20)\\n    at HTTPParser.parserOnIncomingClient (node:_http_client:1002:27)\\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\\n    at Socket.socketOnData (node:_http_client:837:22)\\n    at Axios.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:6308:43)\\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at requestWithResponseLimit (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:38:10)\\n    at invokeAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:16:10)\\n    at executeLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:84:6)\\n    at Object.requestLegacy (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/outbound-http.ts:228:13)\\n    at proxyRequestToAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/legacy-request-adapter.ts:28:9)\\n    at Object.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/factory.ts:167:11)\",\"code\":\"ERR_BAD_RESPONSE\",\"status\":500}",
+                      "items": [],
+                      "merchant_id": "M009"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101234,
+          "executionIndex": 51,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 9
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M010"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101252,
+          "executionIndex": 56,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 10
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M011"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101268,
+          "executionIndex": 61,
+          "source": [
+            {
+              "previousNode": "Bungkus Hasil Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 11
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "result": {
+                      "error": null,
+                      "items": [],
+                      "merchant_id": "M012"
+                    }
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Teruskan Hasil Merchant": [
+        {
+          "startTime": 1796280095502,
+          "executionIndex": 7,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 0
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M001"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095522,
+          "executionIndex": 12,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 1
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M002"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280095541,
+          "executionIndex": 17,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 2
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M003"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096578,
+          "executionIndex": 22,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 3
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M004"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096595,
+          "executionIndex": 27,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 4
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M005"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280096613,
+          "executionIndex": 32,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 5
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M006"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099146,
+          "executionIndex": 37,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 6
+            }
+          ],
+          "hints": [],
+          "executionTime": 5,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M007"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280099173,
+          "executionIndex": 42,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 7
+            }
+          ],
+          "hints": [],
+          "executionTime": 6,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M008"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101221,
+          "executionIndex": 47,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 8
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": "{\"message\":\"500 - \\\"{\\\\\\\"error\\\\\\\":\\\\\\\"internal_error\\\\\\\",\\\\\\\"hint\\\\\\\":\\\\\\\"merchant M009 selalu gagal\\\\\\\"}\\\"\",\"name\":\"AxiosError\",\"stack\":\"AxiosError: Request failed with status code 500\\n    at settle (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:2530:12)\\n    at RedirectableRequest.handleResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:4731:9)\\n    at RedirectableRequest.emit (node:events:526:24)\\n    at RedirectableRequest._processResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:424:10)\\n    at ClientRequest.RedirectableRequest._onNativeResponse (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/follow-redirects@1.16.0_debug@4.4.3_supports-color@8.1.1_/node_modules/follow-redirects/index.js:109:12)\\n    at ClientRequest.wrapper (node:events:639:12)\\n    at ClientRequest.emit (node:events:514:20)\\n    at HTTPParser.parserOnIncomingClient (node:_http_client:1002:27)\\n    at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\\n    at Socket.socketOnData (node:_http_client:837:22)\\n    at Axios.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/axios@1.20.0_debug@4.4.3_supports-color@8.1.1__supports-color@8.1.1/node_modules/axios/dist/node/axios.cjs:6308:43)\\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\\n    at requestWithResponseLimit (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:38:10)\\n    at invokeAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/axios/invoke.ts:16:10)\\n    at executeLegacyRequest (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/legacy-request.ts:84:6)\\n    at Object.requestLegacy (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+backend-network@file++++home+runner+_work+n8n+n8n+packages+@n8n+backend-network/node_modules/@n8n/backend-network/src/http/outbound-http.ts:228:13)\\n    at proxyRequestToAxios (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/legacy-request-adapter.ts:28:9)\\n    at Object.request (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/node-execution-context/utils/request-helpers/factory.ts:167:11)\",\"code\":\"ERR_BAD_RESPONSE\",\"status\":500}",
+                    "items": [],
+                    "merchant_id": "M009"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101237,
+          "executionIndex": 52,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 9
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M010"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101255,
+          "executionIndex": 57,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 10
+            }
+          ],
+          "hints": [],
+          "executionTime": 4,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M011"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "startTime": 1796280101271,
+          "executionIndex": 62,
+          "source": [
+            {
+              "previousNode": "Catat Kegagalan Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 11
+            }
+          ],
+          "hints": [],
+          "executionTime": 3,
+          "executionStatus": "success",
+          "data": {
+            "main": [
+              [
+                {
+                  "json": {
+                    "error": null,
+                    "items": [],
+                    "merchant_id": "M012"
+                  },
+                  "pairedItem": {
+                    "item": 0
+                  }
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "Normalisasi Semua Stok": [
+        {
+          "startTime": 1796280101274,
+          "executionIndex": 64,
+          "source": [
+            {
+              "previousNode": "Loop Per Merchant",
+              "previousNodeOutput": 0,
+              "previousNodeRun": 12
+            }
+          ],
+          "hints": [],
+          "executionTime": 19,
+          "executionStatus": "error",
+          "error": {
+            "level": "info",
+            "shouldReport": false,
+            "description": null,
+            "tags": {},
+            "name": "WrappedExecutionError",
+            "lineNumber": 1,
+            "message": "merchant_id=ALL; Sinkron 0 Baris [line 1]",
+            "stack": "WrappedExecutionError: merchant_id=ALL; Sinkron 0 Baris [line 1]\n    at throwExecutionError (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/Code/throw-execution-error.ts:11:9)\n    at JsTaskRunnerSandbox.runCodeAllItems (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/Code/JsTaskRunnerSandbox.ts:46:23)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/Code/Code.node.ts:219:8)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1154:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1456:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2383:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2864:11"
+          }
+        }
+      ]
+    },
+    "lastNodeExecuted": "Normalisasi Semua Stok"
+  }
+}

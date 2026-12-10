@@ -1,0 +1,116 @@
+{
+  "id": "H8NoticeReview",
+  "name": "Milestone - Manual Notice Review",
+  "active": false,
+  "nodes": [
+    {
+      "id": "cbe1d012-5827-428a-b7d0-a0e11da3182f",
+      "name": "Manual Review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "57e4aa76-8211-4e20-810c-0d752ca434fa",
+      "name": "Choose Reviewed Notice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Set notice_id only after inspecting ops.notice_outbox.\n// decision: confirmed_delivered OR resend_after_review.\nreturn [{json:{notice_id:0,decision:'review_only'}}];"
+      },
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "id": "da8723d2-299f-446a-aa11-c5e036304837",
+      "name": "Apply Review",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.review_notice($1,$2) AS result",
+        "options": {
+          "queryReplacement": "={{ [$json.notice_id,$json.decision] }}"
+        }
+      },
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "5f6a4998-9e2a-427c-ab11-5623e955c16f",
+      "name": "Deliver Reviewed Notices",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "H8StockNoticeDelivery",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Review": {
+      "main": [
+        [
+          {
+            "node": "Choose Reviewed Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Reviewed Notice": {
+      "main": [
+        [
+          {
+            "node": "Apply Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Review": {
+      "main": [
+        [
+          {
+            "node": "Deliver Reviewed Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "versionId": "7b2e10de-4870-4ed6-b33c-3bb637b2d18f",
+  "pinData": {}
+}

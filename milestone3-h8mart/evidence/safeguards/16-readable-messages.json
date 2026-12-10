@@ -1,0 +1,87 @@
+[
+  {
+    "path": "delivery-late",
+    "code": 200,
+    "response": {
+      "status": "voucher_issued",
+      "order_id": "HM-SP-001",
+      "kind": "voucher",
+      "amount": 10000,
+      "payment_ref": "VC-00001",
+      "replayed": true,
+      "message": "🎟️ Voucher issued\n\n📋 Order: HM-SP-001\n💰 Amount: Rp10.000\n🧾 Payment reference: VC-00001\n\nℹ️ This request was already completed. We are showing the saved result. No additional payment was made."
+    },
+    "passed": true
+  },
+  {
+    "path": "order-failed",
+    "code": 200,
+    "response": {
+      "status": "refunded",
+      "order_id": "HM-SP-003",
+      "kind": "refund",
+      "amount": 80000,
+      "payment_ref": "RF-00001",
+      "replayed": true,
+      "message": "💸 Refund completed\n\n📋 Order: HM-SP-003\n💰 Amount: Rp80.000\n🧾 Payment reference: RF-00001\n\nℹ️ This request was already completed. We are showing the saved result. No additional payment was made."
+    },
+    "passed": true
+  },
+  {
+    "path": "order-failed",
+    "code": 409,
+    "response": {
+      "status": "rejected",
+      "order_id": "HM-SP-005",
+      "kind": "refund",
+      "amount": 224000,
+      "alasan": "finance_declined",
+      "message": "🚫 Refund declined by Finance\n\n📋 Order: HM-SP-005\n💰 Requested refund: Rp224.000\n\nNo refund was issued by this request. Sending the same event again will not change the decision. Contact Finance if a review is needed."
+    },
+    "passed": true
+  },
+  {
+    "path": "order-failed",
+    "code": 409,
+    "response": {
+      "status": "ditolak",
+      "order_id": "HM-SP-007",
+      "alasan": "refund_not_eligible",
+      "message": "🚫 This order does not qualify for a refund\n\n📋 Order: HM-SP-007\n\nA refund requires a failed order with a captured payment and a positive amount. Check the Order tab. No refund was issued by this request."
+    },
+    "passed": true
+  },
+  {
+    "path": "order-failed",
+    "code": 409,
+    "response": {
+      "status": "review_required",
+      "order_id": "HM-SP-099",
+      "kind": "refund",
+      "amount": 368000,
+      "alasan": "payment_review_required",
+      "message": "⚠️ Payment needs investigation\n\n📋 Order: HM-SP-099\n\nWe cannot safely confirm the payment outcome. Do not start another payment. Ops must check the payment record and use the reviewed recovery process."
+    },
+    "passed": true
+  },
+  {
+    "path": "order-failed",
+    "code": 422,
+    "response": {
+      "status": "ditolak",
+      "alasan": "event_tidak_valid",
+      "message": "⚠️ Request could not be processed\n\nCheck the event type, order ID and required values. For a late delivery, the delay must be a positive number of minutes. No new payment was started by this invalid request."
+    },
+    "passed": true
+  },
+  {
+    "path": "h8mart-order-created",
+    "code": 422,
+    "response": {
+      "status": "ditolak",
+      "alasan": "event_tidak_valid",
+      "message": "⚠️ Order details need correcting\n\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity."
+    },
+    "passed": true
+  }
+]

@@ -1,0 +1,130 @@
+{
+  "environment": "local main published WF1",
+  "synthetic_order_prefix": "LOCAL-ROUTE-9a30ebe9",
+  "method": "Actual authenticated order endpoint and existing local stock; no payments, stock edits or reservations",
+  "checks": [
+    {
+      "test": "Invalid input takes validation 422 branch",
+      "http": 422,
+      "status": "ditolak",
+      "reason": "event_tidak_valid",
+      "passed": true
+    },
+    {
+      "test": "Six simultaneous equivalent requests accepted",
+      "http": 200,
+      "status": "diterima",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "test": "Six simultaneous equivalent requests accepted",
+      "http": 200,
+      "status": "diterima",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "test": "Six simultaneous equivalent requests accepted",
+      "http": 200,
+      "status": "diterima",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "test": "Six simultaneous equivalent requests accepted",
+      "http": 200,
+      "status": "diterima",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "test": "Six simultaneous equivalent requests accepted",
+      "http": 200,
+      "status": "diterima",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "test": "Six simultaneous equivalent requests accepted",
+      "http": 200,
+      "status": "diterima",
+      "reason": null,
+      "passed": true
+    },
+    {
+      "test": "Changed request uses conflict response",
+      "http": 409,
+      "status": "ditolak",
+      "reason": "order_id_conflict",
+      "passed": true
+    },
+    {
+      "test": "Low stock has separate accepted response",
+      "http": 200,
+      "status": "diterima",
+      "reason": "stok_menipis",
+      "passed": true
+    },
+    {
+      "test": "Shortage has separate 409 response",
+      "http": 409,
+      "status": "ditolak",
+      "reason": "stok_habis",
+      "passed": true
+    },
+    {
+      "test": "Unconfirmed stock uses 503 response",
+      "http": 503,
+      "status": "temporarily_unavailable",
+      "reason": "stock_unconfirmed",
+      "passed": true
+    },
+    {
+      "test": "Unknown product uses review 409 response",
+      "http": 409,
+      "status": "ditolak",
+      "reason": "unknown_product",
+      "passed": true
+    },
+    {
+      "test": "Unknown shop uses database 422 response",
+      "http": 422,
+      "status": "ditolak",
+      "reason": "unknown_or_inactive_merchant",
+      "passed": true
+    },
+    {
+      "test": "Combined quantity overflow uses database 422 response",
+      "http": 422,
+      "status": "ditolak",
+      "reason": "event_tidak_valid",
+      "passed": true
+    },
+    {
+      "test": "Missing auth rejected",
+      "http": 403,
+      "passed": true
+    },
+    {
+      "test": "Only two accepted synthetic orders saved; no duplicates or rejected orders saved",
+      "rows": [
+        "LOCAL-ROUTE-9a30ebe9-LOW|1",
+        "LOCAL-ROUTE-9a30ebe9-OK|1"
+      ],
+      "passed": true
+    },
+    {
+      "test": "Temporary harness unpublished",
+      "http": 404,
+      "passed": true
+    }
+  ],
+  "final_state": {
+    "main_published": true,
+    "all_schedules_disabled": true,
+    "atomic_order_query_unchanged": true,
+    "atomic_stock_query_unchanged": true,
+    "portable_secret_placeholders_verified": true
+  }
+}

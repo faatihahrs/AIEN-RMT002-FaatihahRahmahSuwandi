@@ -1,0 +1,30 @@
+{
+  "actual_digest": {
+    "on_time": "111",
+    "sla_rate": "82.84",
+    "cancelled": "25",
+    "delivered": "134",
+    "cancel_rate": "15.43",
+    "report_date": "2026-12-02",
+    "total_orders": "162",
+    "cancellation_reasons": "M001: kurir tidak ada (6 orders); M003: stok habis (8 orders); M006: kurir tidak ada (1 orders)"
+  },
+  "independent_sql": {
+    "report_date": "2026-12-02",
+    "total_orders": 162,
+    "cancelled": 25,
+    "delivered": 134,
+    "on_time": 111
+  },
+  "checks": {
+    "report_date": true,
+    "total_orders": true,
+    "cancelled": true,
+    "delivered": true,
+    "on_time": true,
+    "cancel_rate": true,
+    "sla_rate": true,
+    "MCP_reasons_included": true
+  },
+  "passed": true
+}

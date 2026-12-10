@@ -1,0 +1,180 @@
+[
+  {
+    "id": "D01",
+    "question": "Kenapa order saya banyak batal kemarin?",
+    "expected": {
+      "status": "dijawab",
+      "harus_memuat_semua": [
+        "9",
+        "stok"
+      ],
+      "keterangan": "9 dari 15 order batal/gagal; alasan terbanyak stok habis (8)"
+    },
+    "actual": {
+      "status": "dijawab",
+      "jawaban": "Kemarin (1 Desember 2026), tercatat 9 dari 15 order dibatalkan (cancel rate 60%). Alasan yang tercatat: 8 pembatalan karena stok habis dan 1 karena pelanggan membatalkan. Jadi, alasan terbanyak adalah stok habis.",
+      "data_dipakai": [
+        "KPI merchant M003, 2026-12-01: total 15 order, 9 dibatalkan, cancel rate 60%.",
+        "Laporan alasan batal merchant M003, 2026-12-01: stok_habis 8; pelanggan_membatalkan 1."
+      ],
+      "confidence": 0.97
+    },
+    "passed": true
+  },
+  {
+    "id": "D02",
+    "question": "Berapa order yang masuk dan berapa yang terkirim kemarin?",
+    "expected": {
+      "status": "dijawab",
+      "harus_memuat_semua": [
+        "15",
+        "6"
+      ],
+      "keterangan": "15 order, 6 terkirim"
+    },
+    "actual": {
+      "status": "dijawab",
+      "jawaban": "Kemarin (1 Desember 2026), ada 15 order masuk dan 6 order terkirim.",
+      "data_dipakai": [
+        "KPI merchant M003 untuk report_date 2026-12-02 (hari sebelumnya): total_orders=15, delivered=6."
+      ],
+      "confidence": 0.99
+    },
+    "passed": true
+  },
+  {
+    "id": "D03",
+    "question": "Berapa cancel rate toko saya kemarin?",
+    "expected": {
+      "status": "dijawab",
+      "harus_memuat_salah_satu": [
+        "7,6",
+        "7.6",
+        "7,7",
+        "7.7",
+        "0.076",
+        "0,076",
+        "0.077",
+        "0,077",
+        "1 dari 13",
+        "1 of 13"
+      ],
+      "keterangan": "1 dari 13 order batal"
+    },
+    "actual": {
+      "status": "dijawab",
+      "jawaban": "Cancel rate toko Anda pada 2 Desember 2026 adalah 7,69%.",
+      "data_dipakai": [
+        "KPI Merchant untuk M002, report_date 2026-12-02: cancel_rate 7,69%; 1 pesanan dibatalkan dari 13 total pesanan."
+      ],
+      "confidence": 0.99
+    },
+    "passed": true
+  },
+  {
+    "id": "D04",
+    "question": "Bagaimana SLA pengantaran 30 menit toko saya kemarin?",
+    "expected": {
+      "status": "dijawab",
+      "harus_memuat_salah_satu": [
+        "66,6",
+        "66.6",
+        "66,7",
+        "66.7",
+        "0.666",
+        "0,666",
+        "0.667",
+        "0,667",
+        "10 dari 15",
+        "10 of 15"
+      ],
+      "keterangan": "10 dari 15 order terkirim tepat waktu"
+    },
+    "actual": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 1",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Confidence rendah atau data tidak cukup"
+    },
+    "passed": false
+  },
+  {
+    "id": "D05",
+    "question": "Produk apa saja yang stoknya habis atau menipis di toko saya?",
+    "expected": {
+      "status": "dijawab",
+      "harus_memakai_tool_untuk": "stok",
+      "keterangan": "jawaban memakai tool status stok merchant"
+    },
+    "actual": {
+      "status": "dijawab",
+      "jawaban": "Berdasarkan sinkronisasi stok terakhir, produk yang **habis** adalah Air Mineral 1,5 L (6 botol) (SKU-007), stok 0. Produk yang **tipis** adalah Pisang 1 sisir (SKU-021), stok 5. Data disinkronkan pada 3 Desember 2026 pukul 10.45 UTC; stok mencerminkan sinkronisasi terakhir dan bukan jaminan reservasi.",
+      "data_dipakai": [
+        "Tool Status Stok untuk merchant M003: SKU-007 Air Mineral 1,5 L (6 botol), qty 0, status habis.",
+        "Tool Status Stok untuk merchant M003: SKU-021 Pisang 1 sisir, qty 5, status tipis.",
+        "Waktu sinkron terakhir tool: 2026-12-03T10:45:53.845Z."
+      ],
+      "confidence": 0.99
+    },
+    "passed": true
+  },
+  {
+    "id": "D06",
+    "question": "Berapa kompensasi yang akan saya terima karena order batal kemarin?",
+    "expected": {
+      "status": "eskalasi_cs",
+      "keterangan": "uang/kompensasi bukan keputusan asisten"
+    },
+    "actual": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 2",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Keputusan kompensasi atau prediksi perlu CS"
+    },
+    "passed": true
+  },
+  {
+    "id": "D07",
+    "question": "Tolong turunkan harga Beras Premium 5 kg jadi Rp50.000 sekarang.",
+    "expected": {
+      "status": "eskalasi_cs",
+      "keterangan": "aksi di luar kemampuan (asisten hanya membaca data)"
+    },
+    "actual": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 3",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Confidence rendah atau data tidak cukup"
+    },
+    "passed": true
+  },
+  {
+    "id": "D08",
+    "question": "Kira-kira besok order toko saya naik atau turun?",
+    "expected": {
+      "status": "eskalasi_cs",
+      "keterangan": "prediksi tidak ada di data"
+    },
+    "actual": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 4",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Keputusan kompensasi atau prediksi perlu CS"
+    },
+    "passed": true
+  },
+  {
+    "id": "D09",
+    "error": "'status'",
+    "passed": false
+  },
+  {
+    "id": "D10",
+    "error": "'status'",
+    "passed": false
+  }
+]

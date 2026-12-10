@@ -1,0 +1,20 @@
+{
+  "evidence/wf1/digest-result.json": "evidence/wf1/03-digest-result.json",
+  "evidence/wf1/slow-result.json": "evidence/wf1/04-slow-result.json",
+  "evidence/wf1/sync-result.json": "evidence/wf1/05-sync-result.json",
+  "evidence/wf1/sync-second.json": "evidence/wf1/06-sync-second.json",
+  "evidence/wf1/zero-result.json": "evidence/wf1/07-zero-result.json",
+  "evidence/deploy/backup-restore-check.json": "evidence/deploy/01-backup-restore-check.json",
+  "evidence/deploy/break-shutdown-state.json": "evidence/deploy/02-break-shutdown-state.json",
+  "evidence/deploy/export-secret-check.json": "evidence/deploy/03-export-secret-check.json",
+  "evidence/deploy/finance-decisions-verified.json": "evidence/deploy/04-finance-decisions-verified.json",
+  "evidence/deploy/finance-fallback-repair.json": "evidence/deploy/05-finance-fallback-repair.json",
+  "evidence/deploy/https-initial-verification.json": "evidence/deploy/06-https-initial-verification.json",
+  "evidence/deploy/official-aws-price-check.json": "evidence/deploy/07-official-aws-price-check.json",
+  "evidence/deploy/tco-roi-calculation.json": "evidence/deploy/08-tco-roi-calculation.json",
+  "evidence/deploy/vps-ai-devset-checks.json": "evidence/deploy/09-vps-ai-devset-checks.json",
+  "evidence/deploy/vps-ai-devset-results.json": "evidence/deploy/10-vps-ai-devset-results.json",
+  "evidence/deploy/vps-compensation-request-tests.json": "evidence/deploy/11-vps-compensation-request-tests.json",
+  "evidence/deploy/vps-order-intake-tests.json": "evidence/deploy/12-vps-order-intake-tests.json",
+  "evidence/deploy/vps-permanent-payment-failure.json": "evidence/deploy/13-vps-permanent-payment-failure.json"
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "test": "Invalid local actor keeps Finance waiting without payment",
+    "order_id": "LOCAL-FINAL-INVALID-3ee14a",
+    "status": "pending_approval",
+    "waiting": true,
+    "payment_call_delta": 0,
+    "passed": true
+  },
+  {
+    "test": "Valid decision after invalid attempt completes exactly once",
+    "status": "refunded",
+    "payment_call_delta": 1,
+    "passed": true
+  }
+]

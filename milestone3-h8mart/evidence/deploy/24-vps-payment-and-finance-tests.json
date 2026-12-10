@@ -1,0 +1,40 @@
+{
+  "environment": "VPS",
+  "source": "user supplied complete terminal output",
+  "payment_calls_before": 0,
+  "voucher": {
+    "order_id": "VPS-CLOSE-20261210-VOUCHER",
+    "http": 200,
+    "amount": 10000,
+    "payment_ref": "VC-00001",
+    "replayed_first": false,
+    "replay_http": 200,
+    "replay_payment_call_delta": 0
+  },
+  "auto_refund": {
+    "order_id": "VPS-CLOSE-20261210-AUTO",
+    "http": 200,
+    "amount": 80000,
+    "payment_ref": "RF-00001",
+    "replayed_first": false,
+    "replay_http": 200,
+    "replay_payment_call_delta": 0
+  },
+  "finance_pending": [
+    {
+      "order_id": "VPS-CLOSE-20261210-APPROVE",
+      "http": 202,
+      "status": "pending_approval",
+      "amount": 100001
+    },
+    {
+      "order_id": "VPS-CLOSE-20261210-DECLINE",
+      "http": 202,
+      "status": "pending_approval",
+      "amount": 100001
+    }
+  ],
+  "payment_calls_before_finance": 2,
+  "payment_calls_after_pending_finance": 2,
+  "finance_buttons_and_final_decisions": "pending human interaction and verification"
+}

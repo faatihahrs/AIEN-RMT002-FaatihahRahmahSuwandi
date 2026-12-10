@@ -1,0 +1,36 @@
+{
+  "environment": "VPS",
+  "connection": "explicit IP override, valid domain TLS certificate; DNS still points to old IP",
+  "checks": [
+    {
+      "path": "/healthz",
+      "status": 200,
+      "body": "{\"status\":\"ok\"}"
+    },
+    {
+      "path": "/mcp/h8mart-merchant-tools",
+      "status": 403,
+      "body": "MCP hanya untuk workflow internal"
+    },
+    {
+      "path": "/webhook/h8mart-order-created",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    },
+    {
+      "path": "/webhook/h8mart-merchant-question",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    },
+    {
+      "path": "/webhook/delivery-late",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    },
+    {
+      "path": "/webhook/order-failed",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    }
+  ]
+}

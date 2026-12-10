@@ -1,0 +1,52 @@
+[
+  {
+    "path": "h8-local-stock-verification",
+    "http": 200,
+    "body": {
+      "delivery_batch_complete": true
+    }
+  },
+  {
+    "path": "h8mart-order-created",
+    "http": 200,
+    "body": {
+      "status": "diterima",
+      "order_id": "LOCAL-SAFE-3dbf9d3b50"
+    }
+  },
+  {
+    "path": "h8mart-order-created",
+    "http": 200,
+    "body": {
+      "status": "diterima",
+      "order_id": "LOCAL-SAFE-3dbf9d3b50",
+      "replayed": true
+    }
+  },
+  {
+    "path": "h8mart-order-created",
+    "http": 409,
+    "body": {
+      "alasan": "order_id_conflict",
+      "status": "ditolak"
+    }
+  },
+  {
+    "path": "h8mart-order-created",
+    "http": 503,
+    "body": {
+      "reason": "stock_unconfirmed",
+      "status": "temporarily_unavailable",
+      "message": "Your order was not created. Please try again later.",
+      "notification_registered": true
+    }
+  },
+  {
+    "path": "h8mart-order-created",
+    "http": 422,
+    "body": {
+      "status": "ditolak",
+      "alasan": "event_tidak_valid"
+    }
+  }
+]

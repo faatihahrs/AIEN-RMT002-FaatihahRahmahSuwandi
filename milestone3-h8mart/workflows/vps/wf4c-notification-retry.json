@@ -1,0 +1,122 @@
+{
+  "id": "H8PaymentNoticeRetry",
+  "name": "Milestone - Retry Customer Notification Only",
+  "active": false,
+  "nodes": [
+    {
+      "id": "38020551-2964-47c9-8002-ada844bde5d1",
+      "name": "Manual Notification Retry",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "0ddd0fcd-1126-4c0a-8c47-07dd1c2c5ed4",
+      "name": "Choose Completed Payment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Set the completed payment key after reviewing failed notification evidence.\nreturn [{json:{key:''}}];"
+      },
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "id": "c290ecea-8776-479c-9d99-cce86b058ca7",
+      "name": "Load Completed Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT order_id,kind,amount,payment_ref FROM ops.payment_claims WHERE key=$1 AND status='done'",
+        "options": {
+          "queryReplacement": "={{ [$json.key] }}"
+        }
+      },
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "e090d79b-79aa-4687-a6ed-c202c6b672dc",
+      "name": "Notifikasi Pelanggan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'push',title:'H8Mart '+$json.kind,text:'Order '+$json.order_id+': '+$json.kind+' Rp'+$json.amount+' berhasil. Ref '+$json.payment_ref}) }}",
+        "options": {}
+      },
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "retryOnFail": false
+    }
+  ],
+  "connections": {
+    "Manual Notification Retry": {
+      "main": [
+        [
+          {
+            "node": "Choose Completed Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Completed Payment": {
+      "main": [
+        [
+          {
+            "node": "Load Completed Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Completed Payment": {
+      "main": [
+        [
+          {
+            "node": "Notifikasi Pelanggan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "versionId": "062e7d5e-d27f-49ed-b38a-f413fd170dd5",
+  "pinData": {}
+}

@@ -1,0 +1,20 @@
+{
+  "approved": {
+    "order_id": "HM-SP-004",
+    "amount": 296000,
+    "status": "refunded",
+    "approved_by": "telegram:PARTICIPANT_TELEGRAM_ID",
+    "payment_ref": "RF-00003"
+  },
+  "declined": {
+    "order_id": "HM-SP-005",
+    "amount": 224000,
+    "status": "rejected",
+    "approved_by": "telegram:PARTICIPANT_TELEGRAM_ID",
+    "payment_ref": null,
+    "execution": 39,
+    "execution_status": "success",
+    "payment_node_executed": false,
+    "decline_confirmation_executed": true
+  }
+}

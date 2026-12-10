@@ -1,0 +1,47 @@
+[
+  {
+    "test": "Final stock run 1",
+    "code": 200,
+    "summary": {
+      "run_id": "51",
+      "run_at": "2026-12-10T02:39:05.178Z",
+      "merchants_total": 12,
+      "merchants_ok": 11,
+      "rows_synced": 188,
+      "new_stockouts": 0,
+      "duration_ms": 6070
+    },
+    "passed": true
+  },
+  {
+    "test": "Final stock run 2",
+    "code": 200,
+    "summary": {
+      "run_id": "52",
+      "run_at": "2026-12-10T02:39:12.092Z",
+      "merchants_total": 12,
+      "merchants_ok": 11,
+      "rows_synced": 188,
+      "new_stockouts": 0,
+      "duration_ms": 5946
+    },
+    "passed": true
+  },
+  {
+    "test": "Two stock runs retain 205 unique records",
+    "passed": true
+  },
+  {
+    "test": "Controlled empty-stock failure returns error",
+    "code": 500,
+    "passed": true
+  },
+  {
+    "test": "Central error workflow completed",
+    "execution": {
+      "id": 650,
+      "status": "success"
+    },
+    "passed": true
+  }
+]

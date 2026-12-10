@@ -1,0 +1,1880 @@
+{
+  "id": "YJX2VMM8C7a1DccI",
+  "name": "Milestone - WF1 - Stock Sync, Order Intake & Digest",
+  "description": null,
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "391e81c8-60ff-4f01-978f-3350847df4ed",
+      "name": "Test Sinkron Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "cc7a511d-0d6a-4b78-8825-4f8c1b8c0a58",
+      "name": "Jadwal Sinkron 15 Menit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        736
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "h8mart-order-created",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f3a6e400-1544-4379-ad87-42b4461b30c7",
+      "name": "Terima order.created",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -352
+      ],
+      "webhookId": "93bc8e06-2d9b-4585-9bcb-7bd1c6ee42ea",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const b=$json.body; const valid=!!b && b.event==='order.created' && typeof b.order_id==='string' && !!b.order_id.trim() && b.order_id.length<=200 && typeof b.customer_id==='string' && !!b.customer_id.trim() && b.customer_id.length<=200 && /^M\\d{3}$/.test(b.merchant_id||'') && (b.customer_note==null||typeof b.customer_note==='string') && Array.isArray(b.items) && b.items.length>0 && b.items.length<=100 && b.items.every(x=>x && typeof x.sku==='string' && !!x.sku.trim() && x.sku.length<=100 && Number.isSafeInteger(x.qty) && x.qty>0 && x.qty<=2147483647); return [{json:{body:b||{},valid}}];"
+      },
+      "id": "e64fb65d-9041-4809-9053-4d30cc022d07",
+      "name": "Validasi Kontrak Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0d8a0575-4d40-48b5-8b38-cc2af85945bd",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8e2a7895-e9d2-4a19-be04-f66afd2dcda6",
+      "name": "Event Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x->'code' AS code,x->'response' AS response FROM (SELECT ops.place_order($1::jsonb) x) q",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.body)] }}"
+        }
+      },
+      "id": "fac40c36-ec67-4eb0-9a06-c91842fff95c",
+      "name": "Cek Stok dan Catat Idempotent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1168,
+        -368
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b={status:\"ditolak\",alasan:\"event_tidak_valid\"};const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "a69fa422-e50b-4dc4-9f58-9d4a952949b4",
+      "name": "Balas 422 Tidak Valid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1152,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{started_ms:Date.now(),slow_threshold_ms:30000}}];"
+      },
+      "id": "ba890d22-2749-4861-8529-92057f6d7fcb",
+      "name": "Mulai Sinkron",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT merchant_id \n  FROM core.merchants \n  WHERE active \n  ORDER BY merchant_id",
+        "options": {
+          "queryReplacement": "={{ [] }}"
+        }
+      },
+      "id": "a0434d3c-1364-41dd-9f92-214de31bca20",
+      "name": "Ambil Daftar Merchant",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        656,
+        736
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c7e0b689-0c3c-4958-b2c6-031d6457a364",
+      "name": "Loop Per Merchant",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        912,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://mock-api:8080/merchants/{{ $json.merchant_id }}/stock",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "c202f33d-17af-43fe-8986-b38f5411db2f",
+      "name": "Ambil Stok Merchant API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1168,
+        752
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const x=$input.first().json;const m=$('Loop Per Merchant').item.json.merchant_id;return [{json:{merchant_id:m,response_merchant_id:x.merchant_id,items:x.items,error:x.error?'Stock HTTP request failed after 3 total attempts':null}}];"
+      },
+      "id": "2bca97b1-ae7b-44ed-9404-ae18407c5119",
+      "name": "Bungkus Hasil Merchant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.apply_shop($1::jsonb,$2::bigint,$3::text) AS result",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json),$(\"Mulai Sinkron\").first().json.started_ms,$execution.id] }}"
+        }
+      },
+      "id": "9c37beb3-85bc-45ae-a88d-915dcf172a95",
+      "name": "Validate and Save Merchant Stock",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1664,
+        752
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(x=>({json:x.json.result}));"
+      },
+      "id": "d6effb20-c24b-44a6-9ccc-86371326c4a4",
+      "name": "Teruskan Hasil Merchant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results=$input.all().map(x=>x.json);return [{json:{rows:[],results,merchants_total:results.length,merchants_ok:results.filter(x=>x.ok).length,rows_synced:results.reduce((s,x)=>s+Number(x.rows||0),0),new_stockouts:results.reduce((s,x)=>s+Number(x.new_stockouts||0),0),failures:results.filter(x=>!x.ok).map(x=>x.merchant_id)}}];"
+      },
+      "id": "e66e5946-b2aa-4d10-ac91-a81359781c55",
+      "name": "Normalisasi Semua Stok",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT product_id,sku FROM core.products",
+        "options": {
+          "queryReplacement": "={{ [] }}"
+        }
+      },
+      "id": "1110e505-7cc0-44fe-a0af-29f01a7ef48b",
+      "name": "Ambil Katalog Produk",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1408,
+        528
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0c8c9652-2d26-4632-afd4-35a6d62324b0",
+      "name": "Gabungkan Stok dan Katalog",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1664,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$input.all().map(x=>x.json).find(x=>Array.isArray(x.results));if(!p)throw new Error('Missing stock result packet');return [{json:p}];"
+      },
+      "id": "9c0f6c6c-0de3-45db-a3e7-b9802f678092",
+      "name": "Cocokkan SKU Katalog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO ops.sync_runs(merchants_total,merchants_ok,rows_synced,new_stockouts,duration_ms) VALUES($1,$2,$3,$4,$5) RETURNING *",
+        "options": {
+          "queryReplacement": "={{ [$json.merchants_total,$json.merchants_ok,$json.rows_synced,$json.new_stockouts,Date.now()-$(\"Mulai Sinkron\").first().json.started_ms] }}"
+        }
+      },
+      "id": "b82303d2-3fe5-469b-9d4c-8c15f6c48f74",
+      "name": "Upsert Stok dan Catat Sync Run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        432
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      },
+      "notes": "Shop stock and confirmation are saved atomically upstream. This node records the aggregate run only."
+    },
+    {
+      "parameters": {
+        "chatId": "-5378984812",
+        "text": "=📦 Stock update completed\n\n✅ Updated stock information from {{ $json.merchants_ok }} out of {{ $json.merchants_total }} shops.\n📝 Saved or updated {{ $json.rows_synced }} product stock records.\n📉 Products that changed from available to out of stock: {{ $json.new_stockouts }}.\n⏱️ Time taken: {{ ($json.duration_ms/1000).toFixed(2) }} seconds.\n\n{{ $json.merchant_warning }}\n\nℹ️ Only products included in a valid report are confirmed. A product left out of the report cannot be ordered until its stock is confirmed.\n\n{{ $json.slow_warning }}\n{{ $json.stockout_warning }}\n\nP.S. This update runs from the 15-minute schedule or a manual click. HTTP failures are retried up to 3 attempts; unusable reports are rejected without replacing saved quantities.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "be21838a-7d04-4322-a563-82e4795fd018",
+      "name": "Kirim Ringkasan Sinkron Tim Ops",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4112,
+        352
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "eab5ab59-8f3d-4acf-8a8c-e8b9059912e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "e1cfbb63-b1e9-435b-b7ed-416ac491f317",
+      "name": "Jadwal Digest 07 WIB",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH day AS (SELECT hari_data_terakhir d FROM core.data_info), orders AS (SELECT count(*) total_orders,count(*) FILTER(WHERE status IN ('cancelled','failed')) cancelled FROM core.orders WHERE order_date=(SELECT d FROM day)), sla AS (SELECT count(*) delivered,count(*) FILTER(WHERE actual_minutes<=promised_minutes) on_time FROM core.deliveries JOIN core.orders USING(order_id) WHERE order_date=(SELECT d FROM day)) SELECT d::text report_date,total_orders,cancelled,round(100.0*cancelled/nullif(total_orders,0),2) cancel_rate,delivered,on_time,round(100.0*on_time/nullif(delivered,0),2) sla_rate FROM day,orders,sla",
+        "options": {
+          "queryReplacement": "={{ [] }}"
+        }
+      },
+      "id": "1708b6d9-68b5-4fb9-a21e-4f1a57661d4b",
+      "name": "Hitung KPI Hari Data Terakhir",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        304,
+        1400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "-5378984812",
+        "text": "=📊 Daily shop operations summary\n\n📅 Report date: {{ $json.report_date }}\n🛒 Orders received: {{ $json.total_orders }}\n❌ Cancelled or failed: {{ $json.cancelled }} ({{ $json.cancel_rate }}%).\n🚚 Delivered within 30 minutes: {{ $json.delivered > 0 ? $json.on_time+' out of '+$json.delivered+' deliveries ('+$json.sla_rate+'%).' : 'Not available — there were no completed deliveries.' }}\n\nℹ️ The delivery percentage counts completed deliveries only. This report describes the selected data day, which may differ from today.\n\n🔎 Main cancellation reason for each of the three shops with the most cancelled/failed orders:\n{{ $json.cancellation_reasons.replace(/&/g,\"&amp;\").replace(/</g,\"&lt;\").replace(/>/g,\"&gt;\") }}\nSource: merchant data tools (MCP).",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "4811943e-14ee-404c-9b5f-580dc05b66bc",
+      "name": "Kirim Digest Tim Ops",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1800,
+        1400
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "647f6dd0-64c4-40d2-8585-4cfe187ec5e7",
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "dfa68303-e0a0-4d96-b87f-174655775d29",
+      "name": "Watchdog 5 Menit",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        2000
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT max(run_at) last_success,coalesce(extract(epoch FROM (now()-max(run_at)))/60,9999) minutes_since_success FROM ops.sync_runs WHERE rows_synced>0",
+        "options": {
+          "queryReplacement": "={{ [] }}"
+        }
+      },
+      "id": "7ee8714a-331f-4785-acba-94c470e63391",
+      "name": "Cek Sinkron Terakhir",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        304,
+        2000
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "if(Number($json.minutes_since_success)>20)throw new Error('merchant_id=ALL; WATCHDOG tidak ada sinkron berhasil selama '+$json.minutes_since_success+' menit');return $input.all();"
+      },
+      "id": "0500d9ae-e18e-418a-a1e8-181a46f8e3f7",
+      "name": "Gagal Jika Sinkron Berhenti",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "url": "http://uptime-kuma:3001/api/push/ISI_TOKEN_PUSH_KUMA",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "up"
+            },
+            {
+              "name": "msg",
+              "value": "Partial stock sync completed; inspect shop confirmation status"
+            },
+            {
+              "name": "ping",
+              "value": "={{ $('Upsert Stok dan Catat Sync Run').first().json.duration_ms }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "e046336c-de5e-4840-82c0-b87d3bcfd7bd",
+      "name": "Heartbeat Uptime Kuma",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2688,
+        512
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "content": "WF 1 - a - Sinkron",
+        "height": 1058,
+        "width": 4088,
+        "color": "#000000"
+      },
+      "id": "3f758fa7-14aa-443e-9ce4-a167a4f16503",
+      "name": "Governance WF1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b07ef6af-7ef1-4c31-9540-1d3fb12e546e",
+              "leftValue": "={{ Number($json.rows_synced)>0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "06602e02-5929-49a2-b44f-1bd7de441b55",
+      "name": "Usable Stock Received?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2432,
+        576
+      ],
+      "notesInFlow": true,
+      "notes": "Ada Baris Stok? At least one usable record is required for a success heartbeat."
+    },
+    {
+      "parameters": {
+        "jsCode": "throw new Error('merchant_id=ALL; Stock sync produced zero usable records; no success heartbeat');"
+      },
+      "id": "7ffce096-5e78-457f-a37d-13faa2677cac",
+      "name": "Reject Empty Stock Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        720
+      ],
+      "notesInFlow": true,
+      "notes": "Gagal Sinkron: zero usable records raises a failure handled by WF5. No success heartbeat."
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "H8StockNoticeDelivery",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "cc2a28e0-3da7-4967-b101-4a1d849b179f",
+      "name": "Deliver Pending Notices",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        2416,
+        896
+      ],
+      "notesInFlow": true,
+      "onError": "continueRegularOutput",
+      "notes": "Deliver queued block/recovery/stock-out alerts and eligible customer reminders. No extra alert is sent by the visible summary checks."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH targets AS (\n SELECT merchant_id,count(*) n FROM core.orders WHERE order_date=(SELECT hari_data_terakhir FROM core.data_info) AND status IN('cancelled','failed') GROUP BY merchant_id ORDER BY n DESC,merchant_id LIMIT 3\n), chosen AS (SELECT merchant_id FROM targets UNION ALL SELECT merchant_id FROM core.merchants WHERE active AND NOT EXISTS(SELECT 1 FROM targets) ORDER BY merchant_id LIMIT 3), scopes AS (\n INSERT INTO ops.merchant_scopes(token,merchant_id) SELECT gen_random_uuid()::text,merchant_id FROM chosen RETURNING token,merchant_id\n) SELECT $1::jsonb AS kpi,merchant_id,token AS scope_token FROM scopes ORDER BY merchant_id",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json)] }}"
+        }
+      },
+      "id": "dbac9b1b-6032-432a-8261-2ea7acd51b51",
+      "name": "Prepare Scoped Digest Merchants",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        1400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:5678/mcp/h8mart-merchant-tools",
+        "authentication": "headerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Tool_Alasan_Batal"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ {merchant_id:$json.merchant_id,report_date:$json.kpi.report_date,scope_token:$json.scope_token} }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "8dbe0e91-eddb-4b61-b8c0-3d2ef0fd0dff",
+      "name": "Cancellation Reasons via MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        1400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const contexts=$('Prepare Scoped Digest Merchants').all();const parts=[];for(const [i,item]of $input.all().entries()){const rows=[];function walk(v){if(Array.isArray(v)){for(const x of v)walk(x);}else if(v&&typeof v==='object'){if(typeof v.cancel_reason==='string'&&Number.isFinite(Number(v.jumlah)))rows.push(v);else for(const [k,x]of Object.entries(v))if(k!=='contoh_catatan_pelanggan')walk(x);}else if(typeof v==='string'){try{walk(JSON.parse(v));}catch{}}}walk(item.json.content);const top=rows.sort((a,b)=>Number(b.jumlah)-Number(a.jumlah))[0];if(top)parts.push(contexts[i].json.merchant_id+': '+top.cancel_reason.replace(/_/g,' ')+' ('+Number(top.jumlah)+' orders)');}return [{json:{...contexts[0].json.kpi,cancellation_reasons:parts.join('; ')||'No cancellation reasons recorded for this data day.'}}];"
+      },
+      "id": "c90db5e7-3d97-4c0a-8a3b-2469429d7e77",
+      "name": "Assemble Verified Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "WF 1 - b - Sinkron",
+        "height": 1618,
+        "width": 1880,
+        "color": "#000000"
+      },
+      "id": "a3357ce5-8b56-4567-9b73-bfdbd535206d",
+      "name": "Governance WF",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -1568
+      ]
+    },
+    {
+      "parameters": {
+        "content": "WF 1 - c - Sinkron",
+        "height": 354,
+        "width": 1688,
+        "color": "#000000"
+      },
+      "id": "eeeddd2a-aa77-4e1e-ab4f-d8559001aa59",
+      "name": "Governance WF2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "WF 1 ",
+        "height": 258,
+        "width": 888,
+        "color": "#000000"
+      },
+      "id": "54ce76bf-88c7-44f5-bd38-a914c1d69146",
+      "name": "Governance WF3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json;return [{json:{...r,failures:$('Normalisasi Semua Stok').first().json.failures,stockouts:$('Cocokkan SKU Katalog').first().json.stockouts,slow_threshold_ms:$('Mulai Sinkron').first().json.slow_threshold_ms,merchant_warning:'✅ All shops returned usable stock information.',slow_warning:'',stockout_warning:''}}];"
+      },
+      "id": "4db2d894-7cc1-425d-9749-6f4b3b454098",
+      "name": "Prepare Sync Report Checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        304
+      ],
+      "notesInFlow": true,
+      "notes": "Prepare the saved run summary for three visible checks. No stock or confirmation writes here."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f501978-efca-4ba6-9b1d-95896f47a9b8",
+              "leftValue": "={{ $json.failures.length > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "931c40ff-a691-40d6-b79e-9213bb310c85",
+      "name": "Ada Merchant Gagal?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2672,
+        304
+      ],
+      "notesInFlow": true,
+      "notes": "Did any shop fail to return usable stock? This prepares the summary; transition alerts are already queued during validation."
+    },
+    {
+      "parameters": {
+        "jsCode": "const x=$input.first().json;const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return [{json:{...x,merchant_warning:'⚠️ Could not confirm stock for: '+x.failures.map(esc).join(', ')+'.\\nTheir previous stock information was kept. New orders for these shops are paused until a valid stock update succeeds. Failures were saved for investigation.'}}];"
+      },
+      "id": "81e915e2-8d01-457e-94c1-29e7a1e7ce7d",
+      "name": "Siapkan Peringatan Merchant Gagal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        176
+      ],
+      "notesInFlow": true,
+      "notes": "Explain failed shops without sending another notification."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ace45f44-a148-4666-b4d1-60c60e52a82d",
+              "leftValue": "={{ Number($json.duration_ms) > Number($json.slow_threshold_ms) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fae859a0-e25c-4607-a86c-e4d0f968bae6",
+      "name": "Terlalu Lambat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3152,
+        320
+      ],
+      "notesInFlow": true,
+      "notes": "Is the saved run duration over 30 seconds? Exactly 30 seconds is not over the threshold."
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{...$input.first().json,slow_warning:'⚠️ This update took longer than expected. Ops should check the execution.'}}];"
+      },
+      "id": "7931d18b-8574-421a-8985-2c02baab7b9e",
+      "name": "Siapkan Peringatan Perlambatan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3376,
+        176
+      ],
+      "notesInFlow": true,
+      "notes": "Add a readable slow-run warning to the single Ops summary."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0dcdf2c2-5dce-4dc7-9120-b8a0a20299ce",
+              "leftValue": "={{ Number($json.new_stockouts) > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e10bc17-396f-457b-8257-0930b07670a9",
+      "name": "Ada Produk Habis Baru?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3600,
+        336
+      ],
+      "notesInFlow": true,
+      "notes": "Did confirmed stock change from a positive quantity to zero in this run? Existing zero stock does not count again."
+    },
+    {
+      "parameters": {
+        "jsCode": "const x=$input.first().json;const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return [{json:{...x,stockout_warning:'📉 Newly out-of-stock products: '+esc(x.stockouts.map(p=>p.merchant_id+' / '+p.sku+' / '+p.product_name).join('; ').slice(0,1000))}}];"
+      },
+      "id": "de37213b-611b-45e6-9704-a7b1c5cc7930",
+      "name": "Siapkan Laporan Produk Habis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3872,
+        176
+      ],
+      "notesInFlow": true,
+      "notes": "List catalogue-matched products in the summary. Queued stock-out notices still use Deliver Pending Notices."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "466664d7-0291-4df1-b2ba-7016d49c2ef5",
+                    "leftValue": "={{ Number($json.code) === 200 && $json.response.warning !== \"stok_menipis\" }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Diterima"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "62a6808b-fc56-4690-bdbb-4735418ac4ec",
+                    "leftValue": "={{ Number($json.code) === 200 && $json.response.warning === \"stok_menipis\" }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Stok menipis"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c8359a5c-c60f-45b4-9991-a7fa39e72899",
+                    "leftValue": "={{ Number($json.code) === 409 && $json.response.alasan === \"stok_habis\" }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Stok kurang"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "722c1014-c57c-4251-9483-7f3ed94a5288",
+                    "leftValue": "={{ Number($json.code) === 503 }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Belum terkonfirmasi"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a5430def-1e89-4929-b290-7735d0112bc0",
+                    "leftValue": "={{ Number($json.code) === 409 && $json.response.alasan === \"order_id_conflict\" }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ID berbeda isi"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5fa8df79-c5e7-4e54-bda8-612c76ff7e3e",
+                    "leftValue": "={{ Number($json.code) === 409 && ![\"stok_habis\",\"order_id_conflict\"].includes($json.response.alasan) }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Perlu koreksi atau review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "21f6208f-48c9-43a7-81d7-09c870311ee8",
+                    "leftValue": "={{ Number($json.code) === 422 }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Tidak valid"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Unexpected result"
+        }
+      },
+      "id": "d6db30b2-4f0d-42e4-ae61-c2844bf498f4",
+      "name": "Routing Keputusan Order",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1360,
+        -464
+      ],
+      "notesInFlow": true,
+      "notes": "Route the completed database decision only. Checking stock, handling repeats and saving an order remain together in ops.place_order. No database writes here."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "093921e0-2b7a-42e7-b8f7-9f4d106b9465",
+      "name": "Balas 200 Order Diterima",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -1520
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "eb22bd12-4a53-4736-afcb-b1addaae1ea8",
+      "name": "Balas 200 Stok Menipis",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -1344
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "a44f32a9-48ff-4718-b7be-26d7d5ec5419",
+      "name": "Balas 409 Stok Kurang",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -1168
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "a3386ba4-9def-4139-a273-a2c2a671afe5",
+      "name": "Balas 503 Stok Belum Terkonfirmasi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -976
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "66eb5ade-671c-4a7f-857d-34228d73dd6d",
+      "name": "Balas 409 Konflik Order ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "2ff33832-3130-44ec-8221-7c2570bc8bce",
+      "name": "Balas 409 Produk atau Order Perlu Review",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -608
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (()=>{const b=$json.response;const reason=b.alasan||b.reason;let message='';\nif(b.status==='diterima'){message='🛒 Order accepted\\n\\n📋 Order: '+b.order_id+'\\n\\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\\n\\n⚠️ Stock is running low for one or more products.';}\nelse if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\\n\\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\\n\\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');\nelse if(reason==='stok_habis')message='📦 Not enough confirmed stock\\n\\nYour order was not created.\\n\\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\\n')+'\\n\\nTry a smaller quantity or check again after the next stock update.';\nelse if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\\n\\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';\nelse if(reason==='unknown_product')message='🔎 Product not found\\n\\nYour order was not created. Check the SKU against the product catalogue and try again.';\nelse if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\\n\\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';\nelse message='⚠️ Order details need correcting\\n\\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';\nreturn {...b,message};})() }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "871a207d-c66e-47eb-93b6-8d136f626a3a",
+      "name": "Balas 422 Keputusan Database",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {status:\"review_required\",reason:\"unexpected_order_decision\",message:\"We could not confirm the order result. Ask Ops to review this order ID before retrying.\"} }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "id": "ee651fe1-d6e3-49ea-8e75-9ad46f8cc7bc",
+      "name": "Balas 500 Keputusan Tidak Dikenal",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1856,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a731dccd-019f-404b-ac5e-9b518e3d220b",
+              "leftValue": "={{ Number($json.total_orders) > 0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "240202c7-3314-4263-8bfd-237eb59fefaa",
+      "name": "Digest Ada Data?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        1400
+      ],
+      "notes": "Continue only when the selected data day has at least one order. No data raises a visible failure handled by WF5.",
+      "notesInFlow": true
+    },
+    {
+      "id": "56747a3c-f6ce-44ee-b993-9de04bab719c",
+      "name": "Gagal: Digest Kosong",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        1670
+      ],
+      "parameters": {
+        "jsCode": "throw new Error('merchant_id=ALL; Digest Kosong: no orders for the selected data day; no success digest sent');"
+      },
+      "notes": "Stop this run. WF5 alerts Ops. Do not call MCP or send an empty success digest.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Terima order.created": {
+      "main": [
+        [
+          {
+            "node": "Validasi Kontrak Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Validasi Kontrak Event": {
+      "main": [
+        [
+          {
+            "node": "Event Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Event Valid?": {
+      "main": [
+        [
+          {
+            "node": "Cek Stok dan Catat Idempotent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 422 Tidak Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek Stok dan Catat Idempotent": {
+      "main": [
+        [
+          {
+            "node": "Routing Keputusan Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jadwal Sinkron 15 Menit": {
+      "main": [
+        [
+          {
+            "node": "Mulai Sinkron",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Mulai Sinkron": {
+      "main": [
+        [
+          {
+            "node": "Ambil Daftar Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ambil Daftar Merchant": {
+      "main": [
+        [
+          {
+            "node": "Loop Per Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ambil Stok Merchant API": {
+      "main": [
+        [
+          {
+            "node": "Bungkus Hasil Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Bungkus Hasil Merchant": {
+      "main": [
+        [
+          {
+            "node": "Validate and Save Merchant Stock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Validate and Save Merchant Stock": {
+      "main": [
+        [
+          {
+            "node": "Teruskan Hasil Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Teruskan Hasil Merchant": {
+      "main": [
+        [
+          {
+            "node": "Loop Per Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Normalisasi Semua Stok": {
+      "main": [
+        [
+          {
+            "node": "Ambil Katalog Produk",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gabungkan Stok dan Katalog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Gabungkan Stok dan Katalog": {
+      "main": [
+        [
+          {
+            "node": "Cocokkan SKU Katalog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Cocokkan SKU Katalog": {
+      "main": [
+        [
+          {
+            "node": "Upsert Stok dan Catat Sync Run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Upsert Stok dan Catat Sync Run": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sync Report Checks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Usable Stock Received?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Loop Per Merchant": {
+      "main": [
+        [
+          {
+            "node": "Normalisasi Semua Stok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ambil Stok Merchant API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Katalog Produk": {
+      "main": [
+        [
+          {
+            "node": "Gabungkan Stok dan Katalog",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        []
+      ]
+    },
+    "Jadwal Digest 07 WIB": {
+      "main": [
+        [
+          {
+            "node": "Hitung KPI Hari Data Terakhir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Hitung KPI Hari Data Terakhir": {
+      "main": [
+        [
+          {
+            "node": "Digest Ada Data?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Sinkron Manual": {
+      "main": [
+        [
+          {
+            "node": "Mulai Sinkron",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watchdog 5 Menit": {
+      "main": [
+        [
+          {
+            "node": "Cek Sinkron Terakhir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek Sinkron Terakhir": {
+      "main": [
+        [
+          {
+            "node": "Gagal Jika Sinkron Berhenti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usable Stock Received?": {
+      "main": [
+        [
+          {
+            "node": "Heartbeat Uptime Kuma",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Empty Stock Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Scoped Digest Merchants": {
+      "main": [
+        [
+          {
+            "node": "Cancellation Reasons via MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancellation Reasons via MCP": {
+      "main": [
+        [
+          {
+            "node": "Assemble Verified Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Verified Digest": {
+      "main": [
+        [
+          {
+            "node": "Kirim Digest Tim Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sync Report Checks": {
+      "main": [
+        [
+          {
+            "node": "Ada Merchant Gagal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ada Merchant Gagal?": {
+      "main": [
+        [
+          {
+            "node": "Siapkan Peringatan Merchant Gagal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Terlalu Lambat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan Peringatan Merchant Gagal": {
+      "main": [
+        [
+          {
+            "node": "Terlalu Lambat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terlalu Lambat?": {
+      "main": [
+        [
+          {
+            "node": "Siapkan Peringatan Perlambatan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ada Produk Habis Baru?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan Peringatan Perlambatan": {
+      "main": [
+        [
+          {
+            "node": "Ada Produk Habis Baru?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ada Produk Habis Baru?": {
+      "main": [
+        [
+          {
+            "node": "Siapkan Laporan Produk Habis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kirim Ringkasan Sinkron Tim Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan Laporan Produk Habis": {
+      "main": [
+        [
+          {
+            "node": "Kirim Ringkasan Sinkron Tim Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Routing Keputusan Order": {
+      "main": [
+        [
+          {
+            "node": "Balas 200 Order Diterima",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 200 Stok Menipis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 409 Stok Kurang",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 503 Stok Belum Terkonfirmasi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 409 Konflik Order ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 409 Produk atau Order Perlu Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 422 Keputusan Database",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas 500 Keputusan Tidak Dikenal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest Ada Data?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Scoped Digest Merchants",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gagal: Digest Kosong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "errorWorkflow": "u45u6fvoRfmuOlYh",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Jadwal Sinkron 15 Menit": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Jadwal Digest 07 WIB": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Watchdog 5 Menit": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "1404940b-8bc3-4dde-be09-f2f0df1c0d56",
+  "sourceWorkflowId": null,
+  "tags": [
+    {
+      "updatedAt": "2026-12-08T15:40:57.517Z",
+      "createdAt": "2026-12-08T15:40:57.517Z",
+      "id": "H8MartMilestoneTag",
+      "name": "h8mart-milestone"
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "fixture": "event-order-created-ok.json",
+    "status": 200,
+    "body": "{\"status\":\"diterima\",\"order_id\":\"HM-TEST-001\"}"
+  },
+  {
+    "fixture": "event-order-created-ok.json",
+    "status": 200,
+    "body": "{\"status\":\"diterima\",\"order_id\":\"HM-TEST-001\"}"
+  },
+  {
+    "fixture": "event-order-created-stok-habis.json",
+    "status": 200,
+    "body": "{\"status\":\"diterima\",\"order_id\":\"HM-TEST-002\"}"
+  },
+  {
+    "fixture": "event-order-created-item-kosong.json",
+    "status": 422,
+    "body": "{\"status\":\"ditolak\",\"alasan\":\"event_tidak_valid\"}"
+  }
+]

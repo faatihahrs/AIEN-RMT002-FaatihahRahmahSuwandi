@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+*.bak
+credentials*.json
+node_modules/
+n8n_data/
+postgres_data/
+*.log
+.DS_Store
+*.pem
+*.key
+
+# Private deployment snapshots and credential transport files
+*-private.json
+backups/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.dump
+*.sql.gz
+
+# Python caches and unreviewed private sidebar screenshot
+__pycache__/
+*.pyc
+evidence/wf5/33-local-telegram-alert.png

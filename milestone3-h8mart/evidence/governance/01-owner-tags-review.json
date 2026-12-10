@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-08",
+  "scope": "Local n8n + portable exports; VPS not reachable, not applied there yet",
+  "workflows": [
+    {
+      "workflow": "WF5",
+      "id": "u45u6fvoRfmuOlYh",
+      "before": {
+        "has_tag": false,
+        "has_governance_note": false
+      },
+      "after": {
+        "has_tag": true,
+        "has_governance_note": true
+      },
+      "was_published": true,
+      "preserve_publish_state": true
+    },
+    {
+      "workflow": "WF1",
+      "id": "YJX2VMM8C7a1DccI",
+      "before": {
+        "has_tag": false,
+        "has_governance_note": false
+      },
+      "after": {
+        "has_tag": true,
+        "has_governance_note": true
+      },
+      "was_published": false,
+      "preserve_publish_state": true
+    },
+    {
+      "workflow": "WF2",
+      "id": "SsoNv1JR9wLSPgyi",
+      "before": {
+        "has_tag": false,
+        "has_governance_note": false
+      },
+      "after": {
+        "has_tag": true,
+        "has_governance_note": true
+      },
+      "was_published": true,
+      "preserve_publish_state": true
+    },
+    {
+      "workflow": "WF3",
+      "id": "3eEMd5zyAwomfk6b",
+      "before": {
+        "has_tag": false,
+        "has_governance_note": false
+      },
+      "after": {
+        "has_tag": true,
+        "has_governance_note": true
+      },
+      "was_published": true,
+      "preserve_publish_state": true
+    },
+    {
+      "workflow": "WF4",
+      "id": "Rs2xxjwZmx1bEnMv",
+      "before": {
+        "has_tag": false,
+        "has_governance_note": false
+      },
+      "after": {
+        "has_tag": true,
+        "has_governance_note": true
+      },
+      "was_published": true,
+      "preserve_publish_state": true
+    }
+  ]
+}

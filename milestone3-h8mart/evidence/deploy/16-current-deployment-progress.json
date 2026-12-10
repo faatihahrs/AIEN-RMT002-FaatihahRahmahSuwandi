@@ -1,0 +1,86 @@
+{
+  "checked_at": "2026-12-10T15:47:38.992165+07:00",
+  "environment": "VPS",
+  "deployment_authorized": true,
+  "target_ipv4": "54.253.129.196",
+  "ec2_state": "Running; screenshot shows 3/3 status checks passed",
+  "ssh_source_rule": "103.164.12.202/32; verified in user screenshot",
+  "https_health_with_explicit_dns_resolution": 200,
+  "ssh_port_22": "still timed out after user added EC2 Instance Connect source rule",
+  "changes_to_vps": false,
+  "backup_of_current_vps": {
+    "status": "user reported BACKUP COMPLETE from supplied script",
+    "path": "/home/ubuntu/h8mart-private-backups/20261210T090632Z",
+    "contents": [
+      "business.dump",
+      "workflows.json",
+      "n8n-data",
+      ".env",
+      "compose files",
+      "Caddyfile"
+    ],
+    "restore_tested": false
+  },
+  "latest_local_workflows_deployed": true,
+  "next_check": "retry AWS browser EC2 Instance Connect with new source rule",
+  "note": "HTTPS success only proves the existing service is reachable; it does not prove the latest safeguards are deployed.",
+  "last_ssh_retry_at": "2026-12-10T15:55:08.480754+07:00",
+  "prepared_package": "private local /tmp/h8mart-vps-reviewed-package.tar.gz; source, migrations and portable exports only; no .env or keys",
+  "native_finance_variant": "prepared separately; not imported or live-tested",
+  "vps_n8n_version": "2.44.7",
+  "mock_api_restarted": false,
+  "waiting_executions_before_deployment": {
+    "source": "user read-only query against consistent backup",
+    "execution_ids": []
+  },
+  "prepared_browser_terminal_package": {
+    "filename": "h8mart-vps-update-20261210.tar.gz",
+    "sha256": "898fed9744e9cd46f6d0a4c8e1241ea0fbe522f564b7e51965b379853677dd49",
+    "files": 20,
+    "secrets_included": false
+  },
+  "transfer_method": "base64 package pasted into working EC2 browser terminal; SHA256 verification before unpacking",
+  "cloudshell": "unavailable: AWS account verification in progress; user reported error",
+  "transfer_command_file_prepared": "h8mart-paste-into-ec2.txt",
+  "package_transferred": true,
+  "package_sha256_verified_on_vps": true,
+  "credential_mapping_prepared": true,
+  "prepared_workflow_count": 10,
+  "existing_same_bot_receiver": "H8FinanceCallbacks",
+  "next_step": "Run install-vps.sh --apply; inspect output before production testing",
+  "migrations_applied": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06"
+  ],
+  "workflow_import_count": 10,
+  "published_workflow_count": 7,
+  "old_finance_callback_unpublished": true,
+  "deployment_report_source": "user supplied complete installer output",
+  "n8n_restarted": true,
+  "schedules_disabled": true,
+  "production_functional_tests": "core stock/order/assistant/Telegram/Finance/WF5 tests passed; see records 22\u201334",
+  "dns_verification": {
+    "google": "54.253.129.196",
+    "cloudflare": "54.253.129.196",
+    "local_system_cache": "54.253.129.19 at initial recheck; bypassed with hostname-validated TLS to correct IP"
+  },
+  "external_security_checks": {
+    "health": 200,
+    "public_mcp": 403,
+    "missing_token_order": 403,
+    "missing_token_assistant": 403,
+    "missing_token_delivery_late": 403,
+    "missing_token_order_failed": 403
+  },
+  "target_functional_test_script_prepared": "docs/deployment/verify-vps-initial.py; execution pending",
+  "local_token_trial": "VPS rejects laptop credential; target tests retrieve only VPS webhook credential privately",
+  "temporary_test_endpoints_removed": true,
+  "payment_calls_final": 3,
+  "browser_captures_saved": 11,
+  "actual_ops_chat_capture": "pending",
+  "documentation": "updated local guide, current VPS guide, five milestone documents, portable VPS variants and screenshot indexes"
+}

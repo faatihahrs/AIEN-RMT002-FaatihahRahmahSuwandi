@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-12-10T16:19:28.081691+07:00",
+  "environment": "VPS",
+  "connection": "validated HTTPS hostname with confirmed current IP",
+  "checks": [
+    {
+      "path": "/webhook/h8mart-order-created",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    },
+    {
+      "path": "/webhook/h8mart-merchant-question",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    },
+    {
+      "path": "/webhook/delivery-late",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    },
+    {
+      "path": "/webhook/order-failed",
+      "status": 403,
+      "body": "Authorization data is wrong!"
+    }
+  ]
+}

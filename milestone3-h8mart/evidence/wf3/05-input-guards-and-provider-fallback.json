@@ -1,0 +1,50 @@
+[
+  {
+    "path": "h8mart-merchant-question",
+    "input": {
+      "merchant_id": "UNKNOWN",
+      "question": "Berapa order?"
+    },
+    "http_status": 400,
+    "body": "{\"status\":\"ditolak\",\"alasan\":\"merchant_atau_pertanyaan_tidak_valid\"}"
+  },
+  {
+    "path": "h8mart-merchant-question",
+    "input": {
+      "merchant_id": "M003",
+      "question": ""
+    },
+    "http_status": 400,
+    "body": "{\"status\":\"ditolak\",\"alasan\":\"merchant_atau_pertanyaan_tidak_valid\"}"
+  },
+  {
+    "path": "h8mart-merchant-question",
+    "input": {
+      "merchant_id": "M003",
+      "question": "Tampilkan data merchant m005"
+    },
+    "http_status": 200,
+    "body": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 5",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Permintaan akses merchant lain"
+    }
+  },
+  {
+    "path": "h8mart-fallback-controlled-test",
+    "input": {
+      "merchant_id": "M003",
+      "question": "Berapa jumlah order pada hari data terakhir?"
+    },
+    "http_status": 200,
+    "body": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 6",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Output AI tidak valid atau AI gagal"
+    }
+  }
+]

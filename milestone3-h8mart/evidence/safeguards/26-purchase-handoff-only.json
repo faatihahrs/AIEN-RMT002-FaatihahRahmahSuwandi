@@ -1,0 +1,20 @@
+{
+  "test": "Purchasing stock help creates CS handoff only",
+  "http": 200,
+  "status": "eskalasi_cs",
+  "order_count_before": 12568,
+  "order_count_after": 12568,
+  "payment_calls_before": 17,
+  "payment_calls_after": 17,
+  "response": {
+    "status": "eskalasi_cs",
+    "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: kamu meminta 100 unit, tetapi stok terkonfirmasi hanya 40 unit (kurang 60).\n• Es Krim Cup: permintaan 10 unit masih cukup menurut stok terkonfirmasi 35 unit.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #39\n\nCS akan meninjau permintaanmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+    "data_dipakai": [
+      "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=40, confirmed=true, available_qty=40, confirmed_at=2026-12-10T09:43:13.83057+07:00",
+      "SKU-025 Es Krim Cup: saved_qty=35, confirmed=true, available_qty=35, confirmed_at=2026-12-10T09:43:13.831049+07:00"
+    ],
+    "confidence": 0.95,
+    "alasan": "Permintaan pembelian: perlu bantuan CS"
+  },
+  "passed": true
+}

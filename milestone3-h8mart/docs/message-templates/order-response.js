@@ -1,0 +1,9 @@
+const b=BODY;const reason=b.alasan||b.reason;let message='';
+if(b.status==='diterima'){message='🛒 Order accepted\n\n📋 Order: '+b.order_id+'\n\n'+(b.replayed?'ℹ️ This order was already accepted. We are showing the saved result; no duplicate order was created.':'✅ The order was saved after checking confirmed stock.');if(b.warning==='stok_menipis')message+='\n\n⚠️ Stock is running low for one or more products.';}
+else if(reason==='stock_unconfirmed')message='⏳ Shop stock is temporarily unconfirmed\n\nYour order was not created. We kept the previous stock information, but cannot confirm that it is available now. Please try again after a successful stock update.'+(b.notification_registered?'\n\n🔔 A stock reminder is active for your test customer for up to 24 hours from the original request. We will notify you if the requested quantities become confirmed and available. No stock is reserved.':'');
+else if(reason==='stok_habis')message='📦 Not enough confirmed stock\n\nYour order was not created.\n\n'+(b.item||[]).map(x=>'• '+x.sku+': requested '+x.diminta+', available '+x.tersedia+'.').join('\n')+'\n\nTry a smaller quantity or check again after the next stock update.';
+else if(reason==='order_id_conflict')message='⚠️ This order ID is already in use\n\nThe saved order has different details. It was not changed. Use a new order ID for a different order.';
+else if(reason==='unknown_product')message='🔎 Product not found\n\nYour order was not created. Check the SKU against the product catalogue and try again.';
+else if(reason==='legacy_order_unverifiable')message='⚠️ This older order needs review\n\nWe cannot safely compare its original items with this request. No new order was created. Ask Ops to review the saved order.';
+else message='⚠️ Order details need correcting\n\nYour order was not created. Include the order ID, customer, shop, and at least one product. Each product needs a valid SKU and a positive whole-number quantity.';
+return {...b,message};

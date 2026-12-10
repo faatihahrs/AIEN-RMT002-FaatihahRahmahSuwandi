@@ -1,0 +1,24 @@
+{
+  "environment": "VPS",
+  "source": "user terminal output",
+  "runs": [
+    {
+      "run_id": 321,
+      "merchants_ok": 11,
+      "merchants_total": 12,
+      "rows_synced": 188,
+      "new_stockouts": 0,
+      "duration_ms": 6765
+    },
+    {
+      "run_id": 322,
+      "merchants_ok": 11,
+      "merchants_total": 12,
+      "rows_synced": 188,
+      "new_stockouts": 0,
+      "duration_ms": 6576
+    }
+  ],
+  "remaining_checks": "script stopped on HTTPS read timeout; duplicate count, validation, assistant and digest results not yet confirmed",
+  "test_harness_fix": "explicitly set manually connected TLS socket timeout to 120 seconds"
+}

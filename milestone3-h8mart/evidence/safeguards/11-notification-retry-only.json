@@ -1,0 +1,9 @@
+{
+  "test": "Final payment workflow cloned with forced notification 404; retry uses production notification-only node logic",
+  "completed_payment_preserved": true,
+  "ops_review_recorded": true,
+  "retry_http": 200,
+  "payment_calls_before_retry": 10,
+  "payment_calls_after_retry": 10,
+  "no_second_payment": true
+}

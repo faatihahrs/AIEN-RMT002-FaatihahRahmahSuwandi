@@ -1,0 +1,645 @@
+{
+  "updatedAt": "2026-12-09T15:31:43.261Z",
+  "createdAt": "2026-12-03T06:34:49.280Z",
+  "id": "H8LocalStockVerification",
+  "name": "LOCAL TEST ONLY - Stock pipeline",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "return [{json:{started_ms:Date.now(),slow_threshold_ms:30000}}];"
+      },
+      "id": "ba890d22-2749-4861-8529-92057f6d7fcb",
+      "name": "Mulai Sinkron",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT merchant_id \n  FROM core.merchants \n  WHERE active \n  ORDER BY merchant_id",
+        "options": {
+          "queryReplacement": "={{ [] }}"
+        }
+      },
+      "id": "a0434d3c-1364-41dd-9f92-214de31bca20",
+      "name": "Ambil Daftar Merchant",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        656,
+        736
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c7e0b689-0c3c-4958-b2c6-031d6457a364",
+      "name": "Loop Per Merchant",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        912,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://mock-api:8080/merchants/{{ $json.merchant_id }}/stock",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "c202f33d-17af-43fe-8986-b38f5411db2f",
+      "name": "Ambil Stok Merchant API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1168,
+        752
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const x=$input.first().json;const m=$('Loop Per Merchant').item.json.merchant_id;return [{json:{merchant_id:m,response_merchant_id:x.merchant_id,items:x.items,error:x.error?'Stock HTTP request failed after 3 total attempts':null}}];"
+      },
+      "id": "2bca97b1-ae7b-44ed-9404-ae18407c5119",
+      "name": "Bungkus Hasil Merchant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.apply_shop($1::jsonb,$2::bigint,$3::text) AS result",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json),$(\"Mulai Sinkron\").first().json.started_ms,$execution.id] }}"
+        }
+      },
+      "id": "9c37beb3-85bc-45ae-a88d-915dcf172a95",
+      "name": "Validate and Save Merchant Stock",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1664,
+        752
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(x=>({json:x.json.result}));"
+      },
+      "id": "d6effb20-c24b-44a6-9ccc-86371326c4a4",
+      "name": "Teruskan Hasil Merchant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results=$input.all().map(x=>x.json);return [{json:{rows:[],results,merchants_total:results.length,merchants_ok:results.filter(x=>x.ok).length,rows_synced:results.reduce((s,x)=>s+Number(x.rows||0),0),new_stockouts:results.reduce((s,x)=>s+Number(x.new_stockouts||0),0),failures:results.filter(x=>!x.ok).map(x=>x.merchant_id)}}];"
+      },
+      "id": "e66e5946-b2aa-4d10-ac91-a81359781c55",
+      "name": "Normalisasi Semua Stok",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT product_id,sku FROM core.products",
+        "options": {
+          "queryReplacement": "={{ [] }}"
+        }
+      },
+      "id": "1110e505-7cc0-44fe-a0af-29f01a7ef48b",
+      "name": "Ambil Katalog Produk",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1408,
+        528
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "0c8c9652-2d26-4632-afd4-35a6d62324b0",
+      "name": "Gabungkan Stok dan Katalog",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1664,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$input.all().map(x=>x.json).find(x=>Array.isArray(x.results));if(!p)throw new Error('Missing stock result packet');return [{json:p}];"
+      },
+      "id": "9c0f6c6c-0de3-45db-a3e7-b9802f678092",
+      "name": "Cocokkan SKU Katalog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO ops.sync_runs(merchants_total,merchants_ok,rows_synced,new_stockouts,duration_ms) VALUES($1,$2,$3,$4,$5) RETURNING *",
+        "options": {
+          "queryReplacement": "={{ [$json.merchants_total,$json.merchants_ok,$json.rows_synced,$json.new_stockouts,Date.now()-$(\"Mulai Sinkron\").first().json.started_ms] }}"
+        }
+      },
+      "id": "b82303d2-3fe5-469b-9d4c-8c15f6c48f74",
+      "name": "Upsert Stok dan Catat Sync Run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        432
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      },
+      "notes": "Shop stock and confirmation are saved atomically upstream. This node records the aggregate run only."
+    },
+    {
+      "parameters": {
+        "chatId": "-5378984812",
+        "text": "=📦 Stock update: {{ $json.merchants_ok }}/{{ $json.merchants_total }} shops confirmed.\n{{ $json.rows_synced }} shop/product records refreshed; {{ $json.new_stockouts }} newly out of stock.\nDuration: {{ ($json.duration_ms/1000).toFixed(2) }} seconds.\n{{ $('Normalisasi Semua Stok').first().json.failures.length ? 'Unconfirmed: '+$('Normalisasi Semua Stok').first().json.failures.join(', ')+'. Their new orders are paused; previous stock is kept.' : 'All shops responded with valid stock.' }}\nAn update confirms included products only. Omitted products remain unconfirmed.\n{{ $json.duration_ms > $('Mulai Sinkron').first().json.slow_threshold_ms ? '⚠️ SLOW: This update exceeded the configured duration limit.' : '' }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "be21838a-7d04-4322-a563-82e4795fd018",
+      "name": "Kirim Ringkasan Sinkron Tim Ops",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2416,
+        432
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "eab5ab59-8f3d-4acf-8a8c-e8b9059912e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "http://uptime-kuma:3001/api/push/ISI_TOKEN_PUSH_KUMA",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "up"
+            },
+            {
+              "name": "msg",
+              "value": "Partial stock sync completed; inspect shop confirmation status"
+            },
+            {
+              "name": "ping",
+              "value": "={{ $('Upsert Stok dan Catat Sync Run').first().json.duration_ms }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "e046336c-de5e-4840-82c0-b87d3bcfd7bd",
+      "name": "Heartbeat Uptime Kuma",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2416,
+        624
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "06602e02-5929-49a2-b44f-1bd7de441b55",
+      "name": "Usable Stock Received?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b07ef6af-7ef1-4c31-9540-1d3fb12e546e",
+              "leftValue": "={{ Number($json.rows_synced)>0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2470,
+        700
+      ]
+    },
+    {
+      "id": "7ffce096-5e78-457f-a37d-13faa2677cac",
+      "name": "Reject Empty Stock Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "throw new Error('merchant_id=ALL; Stock sync produced zero usable records; no success heartbeat');"
+      },
+      "position": [
+        2700,
+        850
+      ]
+    },
+    {
+      "id": "cc2a28e0-3da7-4967-b101-4a1d849b179f",
+      "name": "Deliver Pending Notices",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "H8StockNoticeDelivery",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "position": [
+        2490,
+        1030
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "462920f0-c96a-4c32-a041-5a89031b7eda",
+      "name": "Local Verification Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        600
+      ],
+      "webhookId": "5979bf57-1c5d-4f0e-8a3c-ce6b2ef1cbcc",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "h8-local-stock-verification",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Mulai Sinkron": {
+      "main": [
+        [
+          {
+            "node": "Ambil Daftar Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ambil Daftar Merchant": {
+      "main": [
+        [
+          {
+            "node": "Loop Per Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ambil Stok Merchant API": {
+      "main": [
+        [
+          {
+            "node": "Bungkus Hasil Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Bungkus Hasil Merchant": {
+      "main": [
+        [
+          {
+            "node": "Validate and Save Merchant Stock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Validate and Save Merchant Stock": {
+      "main": [
+        [
+          {
+            "node": "Teruskan Hasil Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Teruskan Hasil Merchant": {
+      "main": [
+        [
+          {
+            "node": "Loop Per Merchant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Normalisasi Semua Stok": {
+      "main": [
+        [
+          {
+            "node": "Ambil Katalog Produk",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gabungkan Stok dan Katalog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Gabungkan Stok dan Katalog": {
+      "main": [
+        [
+          {
+            "node": "Cocokkan SKU Katalog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Cocokkan SKU Katalog": {
+      "main": [
+        [
+          {
+            "node": "Upsert Stok dan Catat Sync Run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Upsert Stok dan Catat Sync Run": {
+      "main": [
+        [
+          {
+            "node": "Kirim Ringkasan Sinkron Tim Ops",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Usable Stock Received?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Loop Per Merchant": {
+      "main": [
+        [
+          {
+            "node": "Normalisasi Semua Stok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ambil Stok Merchant API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Katalog Produk": {
+      "main": [
+        [
+          {
+            "node": "Gabungkan Stok dan Katalog",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        []
+      ]
+    },
+    "Usable Stock Received?": {
+      "main": [
+        [
+          {
+            "node": "Heartbeat Uptime Kuma",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Empty Stock Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Verification Request": {
+      "main": [
+        [
+          {
+            "node": "Mulai Sinkron",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "errorWorkflow": "u45u6fvoRfmuOlYh",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Jadwal Sinkron 15 Menit": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Jadwal Digest 07 WIB": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Watchdog 5 Menit": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "c6322f0b-1914-4607-a611-7028671d81b5",
+  "activeVersionId": null,
+  "versionCounter": 39,
+  "triggerCount": 4,
+  "sourceWorkflowId": null,
+  "tags": [
+    {
+      "updatedAt": "2026-12-08T15:40:57.517Z",
+      "createdAt": "2026-12-08T15:40:57.517Z",
+      "id": "H8MartMilestoneTag",
+      "name": "h8mart-milestone"
+    }
+  ],
+  "shared": [
+    {
+      "updatedAt": "2026-12-03T06:34:49.282Z",
+      "createdAt": "2026-12-03T06:34:49.282Z",
+      "role": "workflow:owner",
+      "workflowId": "YJX2VMM8C7a1DccI",
+      "projectId": "O01lTmTdio1mvzj0",
+      "project": {
+        "updatedAt": "2026-12-02T12:34:25.780Z",
+        "createdAt": "2026-12-01T13:22:55.926Z",
+        "id": "O01lTmTdio1mvzj0",
+        "name": "Faatihah Rahmah Suwandi <faatihahrs@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "46ab1f73-9f3c-4aba-aa5e-967b4b898672"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

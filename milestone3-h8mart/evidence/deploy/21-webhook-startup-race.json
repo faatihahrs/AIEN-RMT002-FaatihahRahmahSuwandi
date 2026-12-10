@@ -1,0 +1,10 @@
+{
+  "environment": "VPS",
+  "initial_test": "temporary stock hook returned 404 before any stock run",
+  "subsequent_external_check": {
+    "http": 403,
+    "interpretation": "registered and correctly protected"
+  },
+  "cause": "health readiness preceded webhook registration",
+  "next_step": "resume test section without reimporting or overwriting the saved workflow backup"
+}

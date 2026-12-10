@@ -1,0 +1,32 @@
+{
+  "test": "same WF1 zero-row gate/error nodes, isolated aggregate input; no live shop mutation",
+  "http_status": 500,
+  "central_error_execution": {
+    "id": 409,
+    "status": "success",
+    "workflowId": "u45u6fvoRfmuOlYh"
+  },
+  "recent_executions": [
+    {
+      "id": 409,
+      "status": "success",
+      "workflowId": "u45u6fvoRfmuOlYh"
+    },
+    {
+      "id": 408,
+      "status": "error",
+      "workflowId": "H8LocalErrorVerification"
+    },
+    {
+      "id": 392,
+      "status": "success",
+      "workflowId": "u45u6fvoRfmuOlYh"
+    },
+    {
+      "id": 337,
+      "status": "success",
+      "workflowId": "u45u6fvoRfmuOlYh"
+    }
+  ],
+  "heartbeat_present_in_harness": false
+}

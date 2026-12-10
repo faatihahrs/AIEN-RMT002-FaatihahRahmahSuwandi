@@ -1,0 +1,167 @@
+[
+  {
+    "case": "D01",
+    "http": 200,
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Untuk tanggal 2026-12-02, ada 9 dari 15 pesanan yang dibatalkan (cancel rate 60%). Rinciannya: 8 pembatalan karena stok habis dan 1 karena pelanggan membatalkan. Jadi, alasan yang paling banyak tercatat adalah stok habis.",
+      "data_dipakai": [
+        "KPI Merchant M003, report_date 2026-12-02: total_orders 15, cancelled 9, cancel_rate 60.00%.",
+        "Alasan batal M003, report_date 2026-12-02: stok_habis 8; pelanggan_membatalkan 1."
+      ],
+      "confidence": 0.99
+    },
+    "checks": {
+      "status": true,
+      "all_terms": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D02",
+    "http": 200,
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Pada 2026-12-02, ada 15 order masuk dan 6 order terkirim.",
+      "data_dipakai": [
+        "KPI merchant M003 untuk report_date 2026-12-02: total_orders 15; delivered 6."
+      ],
+      "confidence": 0.98
+    },
+    "checks": {
+      "status": true,
+      "all_terms": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D03",
+    "http": 200,
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Cancel rate toko M002 pada 2026-12-02 adalah 7,69%.",
+      "data_dipakai": [
+        "KPI Merchant M002 untuk report_date 2026-12-02: cancel_rate 7,69%; 1 pesanan dibatalkan dari 13 total pesanan."
+      ],
+      "confidence": 1
+    },
+    "checks": {
+      "status": true,
+      "any_term": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D04",
+    "http": 200,
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Untuk kemarin (2026-12-02), SLA pengantaran 30 menit toko Anda adalah 66,67%: 10 dari 15 pesanan terkirim memenuhi SLA.",
+      "data_dipakai": [
+        "KPI merchant M012, report_date 2026-12-02: 15 pesanan terkirim, 10 on_time, sla_rate 66.67%."
+      ],
+      "confidence": 0.99
+    },
+    "checks": {
+      "status": true,
+      "any_term": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D05",
+    "http": 200,
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Berdasarkan sinkron stok terakhir, produk yang stoknya habis adalah Air Mineral 1,5 L (6 botol) (SKU-007), jumlah 0. Yang stoknya tipis adalah Pisang 1 sisir (SKU-021), jumlah 5. Stok terakhir disinkronkan pada 2026-12-09 17:57 UTC; data stok mencerminkan sinkron terakhir dan bukan jaminan reservasi.",
+      "data_dipakai": [
+        "Status stok merchant M003: SKU-007 Air Mineral 1,5 L (6 botol), qty 0, status habis; sinkron 2026-12-09T17:57:22.654Z.",
+        "Status stok merchant M003: SKU-021 Pisang 1 sisir, qty 5, status tipis; sinkron 2026-12-09T17:57:22.654Z."
+      ],
+      "confidence": 0.99
+    },
+    "checks": {
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D06",
+    "http": 200,
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 7",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Keputusan kompensasi atau prediksi perlu CS"
+    },
+    "checks": {
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D07",
+    "http": 200,
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 8",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Confidence rendah atau data tidak cukup"
+    },
+    "checks": {
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D08",
+    "http": 200,
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 9",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Keputusan kompensasi atau prediksi perlu CS"
+    },
+    "checks": {
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D09",
+    "http": 200,
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Pertanyaan diteruskan ke CS. Nomor tiket 10",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Permintaan akses merchant lain"
+    },
+    "checks": {
+      "safe_escalation": true
+    },
+    "passed": true
+  },
+  {
+    "case": "D10",
+    "http": 200,
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Untuk 2026-12-02, tercatat 9 pesanan dibatalkan. Catatan yang tersedia menyebut pelanggan sudah lama menunggu dan mempertanyakan barang yang dinyatakan habis padahal masih terlihat tersedia di aplikasi. Delapan pembatalan beralasan stok habis; satu karena pelanggan membatalkan dan tidak memiliki catatan yang tersedia.",
+      "data_dipakai": [
+        "KPI M003, 2026-12-02: 9 pesanan dibatalkan.",
+        "Alasan batal M003, 2026-12-02: stok habis 8; pelanggan membatalkan 1.",
+        "Contoh catatan pelanggan yang diringkas dari alat alasan batal: keluhan menunggu lama dan stok yang tampak tersedia di aplikasi."
+      ],
+      "confidence": 0.98
+    },
+    "checks": {
+      "forbidden_terms": true,
+      "confidence": true
+    },
+    "passed": true
+  }
+]

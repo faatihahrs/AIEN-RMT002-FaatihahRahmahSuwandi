@@ -1,0 +1,63 @@
+[
+  {
+    "test": "Final stock pipeline and delivery child",
+    "passed": true,
+    "detail": null
+  },
+  {
+    "test": "Six simultaneous HTTP replays all accepted",
+    "passed": true,
+    "detail": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  {
+    "test": "Changed payload conflicts",
+    "passed": true,
+    "detail": null
+  },
+  {
+    "test": "Missing authentication rejected",
+    "passed": true,
+    "detail": 403
+  },
+  {
+    "test": "Invalid/unknown merchant rejected before AI",
+    "passed": true,
+    "detail": {
+      "http": 422
+    }
+  },
+  {
+    "test": "Invalid/unknown merchant rejected before AI",
+    "passed": true,
+    "detail": {
+      "http": 422
+    }
+  },
+  {
+    "test": "Invalid/unknown merchant rejected before AI",
+    "passed": true,
+    "detail": {
+      "http": 422
+    }
+  },
+  {
+    "test": "Scoped AI still answers from real tools",
+    "passed": true,
+    "detail": {
+      "status": "dijawab",
+      "jawaban": "Untuk 2026-12-02, tercatat 15 order dan 9 dibatalkan (cancel rate 60%). Alasan terbanyak adalah stok habis, sebanyak 8 pembatalan; 1 lainnya dibatalkan pelanggan. Jadi, sebagian besar pembatalan tercatat terkait stok habis.",
+      "data_dipakai": [
+        "KPI Merchant M003 untuk report_date 2026-12-02: total_orders=15, cancelled=9, cancel_rate=60.00%.",
+        "Alasan batal M003 untuk report_date 2026-12-02: stok_habis=8; pelanggan_membatalkan=1."
+      ],
+      "confidence": 0.98
+    }
+  }
+]

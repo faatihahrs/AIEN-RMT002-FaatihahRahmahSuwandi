@@ -1,0 +1,25 @@
+{
+  "environment": "VPS",
+  "source": "user Telegram private-chat screenshot",
+  "registration": {
+    "merchant": "M003",
+    "active": true
+  },
+  "start_message": "identifies own shop M003 and explains capabilities",
+  "question": "Kenapa order saya banyak batal kemarin?",
+  "answer": {
+    "report_date": "2026-12-02",
+    "orders": 15,
+    "cancelled": 9,
+    "cancel_rate_percent": 60,
+    "stock_out_cancellations": 8,
+    "customer_cancellations": 1
+  },
+  "unsupported_broader_question": {
+    "question": "Disini ada berapa toko?",
+    "outcome": "CS escalation",
+    "ticket": 7
+  },
+  "group_chat_refusal": "confirmed in preceding Finance/CS screenshots; groups are not treated as private merchant accounts",
+  "public_screenshot": "capture chat-only version; supplied screenshot includes unrelated sidebar"
+}

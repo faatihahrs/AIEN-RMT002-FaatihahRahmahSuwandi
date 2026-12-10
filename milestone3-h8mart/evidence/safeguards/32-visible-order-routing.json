@@ -1,0 +1,76 @@
+{
+  "environment": "local",
+  "method": "Exact Switch and response nodes; synthetic completed database decisions; no business writes",
+  "checks": [
+    {
+      "decision_code": 200,
+      "reason": "accepted",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "decision_code": 200,
+      "reason": "stok_menipis",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "decision_code": 200,
+      "reason": "accepted",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true
+    },
+    {
+      "decision_code": 409,
+      "reason": "stok_habis",
+      "expected_http": 409,
+      "actual_http": 409,
+      "passed": true
+    },
+    {
+      "decision_code": 503,
+      "reason": "stock_unconfirmed",
+      "expected_http": 503,
+      "actual_http": 503,
+      "passed": true
+    },
+    {
+      "decision_code": 409,
+      "reason": "order_id_conflict",
+      "expected_http": 409,
+      "actual_http": 409,
+      "passed": true
+    },
+    {
+      "decision_code": 409,
+      "reason": "unknown_product",
+      "expected_http": 409,
+      "actual_http": 409,
+      "passed": true
+    },
+    {
+      "decision_code": 409,
+      "reason": "legacy_order_unverifiable",
+      "expected_http": 409,
+      "actual_http": 409,
+      "passed": true
+    },
+    {
+      "decision_code": 422,
+      "reason": "event_tidak_valid",
+      "expected_http": 422,
+      "actual_http": 422,
+      "passed": true
+    },
+    {
+      "decision_code": 599,
+      "reason": "accepted",
+      "expected_http": 500,
+      "actual_http": 500,
+      "passed": true
+    }
+  ]
+}

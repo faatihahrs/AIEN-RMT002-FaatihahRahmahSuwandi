@@ -1,0 +1,36 @@
+{
+  "id": "H8FinanceCallbacks",
+  "name": "Milestone - WF4b - Telegram Finance Callbacks",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b84533a2-31f8-4563-964c-c54e30f3d4a2",
+      "name": "Terima Callback Finance",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        300,
+        300
+      ],
+      "webhookId": "bbc6c094-e3ae-488d-95f2-b14bdaf47a1e",
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  }
+}

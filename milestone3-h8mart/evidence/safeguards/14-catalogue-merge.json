@@ -1,0 +1,4 @@
+{
+  "test": "Merged stockout records obtain product ID and readable name from catalogue",
+  "passed": true
+}

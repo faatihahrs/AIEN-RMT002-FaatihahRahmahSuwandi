@@ -1,0 +1,17 @@
+{
+  "environment": "VPS",
+  "source": "user supplied Telegram screenshot",
+  "file": "evidence/wf5/52-vps-ops-chat-alert.png",
+  "review": "accepted: complete actual Ops alert and digest; sidebar shows only this Ops search result, no unrelated conversation list or credential values",
+  "business_key": "VPS-WF5-CLOSE-20261210",
+  "source_execution": 1404,
+  "handler_execution": 1405,
+  "message_id_from_independent_api_receipt": 535,
+  "digest": {
+    "report_date": "2026-12-02",
+    "orders": 162,
+    "cancelled": 25,
+    "on_time": 111,
+    "delivered": 134
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "environment": "local",
+  "capture_count": 23,
+  "images": [
+    "h8mart-ops/evidence/wf1/62-local-stock-execution-688-overview.jpg",
+    "h8mart-ops/evidence/wf1/63-local-stock-save-result.jpg",
+    "h8mart-ops/evidence/wf1/64-local-catalogue-merge-output.jpg",
+    "h8mart-ops/evidence/wf1/65-local-console-sync-runs.jpg",
+    "h8mart-ops/evidence/wf1/66-local-order-accepted-execution-700.jpg",
+    "h8mart-ops/evidence/wf1/66b-local-order-accepted-result-700.jpg",
+    "h8mart-ops/evidence/wf1/67-local-order-shortage-708-execution.jpg",
+    "h8mart-ops/evidence/wf1/67-local-order-shortage-708-result.jpg",
+    "h8mart-ops/evidence/wf1/68-local-order-low-stock-707-execution.jpg",
+    "h8mart-ops/evidence/wf1/68-local-order-low-stock-707-result.jpg",
+    "h8mart-ops/evidence/wf1/69-local-order-unconfirmed-709-execution.jpg",
+    "h8mart-ops/evidence/wf1/69-local-order-unconfirmed-709-result.jpg",
+    "h8mart-ops/evidence/wf1/70-local-console-order-records.jpg",
+    "h8mart-ops/evidence/wf1/71-local-order-replay-701-execution.jpg",
+    "h8mart-ops/evidence/wf1/71-local-order-replay-701-result.jpg",
+    "h8mart-ops/evidence/wf1/72a-local-digest-test-execution-713.jpg",
+    "h8mart-ops/evidence/wf1/72b-local-digest-result-713.jpg",
+    "h8mart-ops/evidence/wf1/73a-local-digest-telegram-receipt-713.jpg",
+    "h8mart-ops/evidence/wf1/73b-local-digest-telegram-receipt-text.jpg",
+    "h8mart-ops/evidence/wf1/74a-local-empty-digest-execution-717.jpg",
+    "h8mart-ops/evidence/wf1/74b-local-empty-digest-failure-717.jpg",
+    "h8mart-ops/evidence/wf1/75-local-console-stock-M003.jpg",
+    "h8mart-ops/evidence/wf1/76-local-console-M009-dead-letter.jpg"
+  ],
+  "executions_inspected": [
+    688,
+    700,
+    708,
+    707,
+    709,
+    701,
+    713,
+    717
+  ],
+  "new_workflow_runs": 0,
+  "payment_calls_requested": 0,
+  "vps_changed": false,
+  "read_only_sql_checks": {
+    "unique_stock_keys": 205,
+    "stock_rows": 205,
+    "report_orders": 162,
+    "cancelled_failed": 25,
+    "deliveries": 134,
+    "on_time": 111
+  },
+  "remaining": [
+    "Actual Telegram Ops digest chat screenshot",
+    "Dedicated retry/request-count, new-stock-out transition and slow-run visual review",
+    "Final wide executed-canvas/publication proof; older saved execution layouts remain historical"
+  ]
+}

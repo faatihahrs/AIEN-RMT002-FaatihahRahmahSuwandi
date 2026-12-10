@@ -1,0 +1,11 @@
+{
+  "environment": "VPS",
+  "changed_quantity_identity_conflict": 409,
+  "payment_calls_before": 3,
+  "cleanup_import": "failed before controlled-error request",
+  "cause": "WF1 cleanup export was an array but --separate requires an object per file",
+  "repair": "write object JSON, copy individual files into existing import directory, show CLI output",
+  "wf5_and_cleanup_complete": false,
+  "second_failure": "EACCES scanning root-owned private import directory",
+  "ownership_fix": "chown only /tmp/h8-final-cleanup-import to node:node after copying, preserving restricted permissions"
+}

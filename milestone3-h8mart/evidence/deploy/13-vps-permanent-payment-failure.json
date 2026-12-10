@@ -1,0 +1,17 @@
+{
+  "order_id": "HM-SP-099",
+  "amount": 368000,
+  "refund_status": "failed",
+  "approved_by": "telegram:PARTICIPANT_TELEGRAM_ID",
+  "payment_ref": null,
+  "dead_letter": {
+    "id": 3,
+    "business_key": "HM-SP-099",
+    "attempts": 3,
+    "status": "open"
+  },
+  "source_execution": 41,
+  "wf5_execution": 42,
+  "wf5_status": "success",
+  "mock_api_credential_rotated_after_alert_header_exposure": true
+}

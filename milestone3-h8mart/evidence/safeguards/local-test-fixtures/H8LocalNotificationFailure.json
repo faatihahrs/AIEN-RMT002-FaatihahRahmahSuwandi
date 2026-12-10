@@ -1,0 +1,827 @@
+{
+  "updatedAt": "2026-12-08T15:41:09.000Z",
+  "createdAt": "2026-12-03T10:55:02.046Z",
+  "id": "H8LocalNotificationFailure",
+  "name": "LOCAL TEST ONLY - Notification failure after payment",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "368cfb5b-e85e-44a6-a7d2-b05da55ff638",
+      "name": "Terima Event Kompensasi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "h8-local-notification-failure",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "546c6719-3b4a-474c-9626-409ef271a01a",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    },
+    {
+      "id": "f11e2234-db7a-44f4-b614-1dfffbc224ab",
+      "name": "Ambil Order dan Event",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT $1::jsonb AS event_payload",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.body)] }}"
+        }
+      },
+      "position": [
+        250,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "01b853a1-b12b-426d-87e5-3c2235906c1e",
+      "name": "Kebijakan Voucher dan Refund",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const b=$json.event_payload;if(!b||typeof b.order_id!=='string'||!b.order_id.trim()||!['delivery.late','order.failed'].includes(b.event))throw new Error('Invalid compensation event');return [{json:{event_payload:b,skip:false}}];"
+      },
+      "position": [
+        500,
+        0
+      ]
+    },
+    {
+      "id": "62e9c430-3069-49bc-a721-e11ee80ddcbb",
+      "name": "Layak Diproses?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc32937b-89ef-4d19-b27d-93843fa673b9",
+              "leftValue": "={{ !$json.skip }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        750,
+        0
+      ]
+    },
+    {
+      "id": "2bfa5eda-e817-47c4-998c-a4da6f22fca6",
+      "name": "Catat Tindakan Idempotent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.prepare_action($1::jsonb,$2)) AS x(order_id text,kind text,amount numeric,approval boolean,key text,created boolean,skip boolean,reason text)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.event_payload),$execution.id] }}"
+        }
+      },
+      "position": [
+        1000,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "1605b1ff-ed23-4c26-84c0-38d672dc5409",
+      "name": "Tindakan Baru?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8e628dde-ddcf-4070-9fe0-1c05c84b3621",
+              "leftValue": "={{ $json.created }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1250,
+        0
+      ]
+    },
+    {
+      "id": "e87f8cd0-0d40-48e2-bd04-96c4e1d8fc63",
+      "name": "Perlu Finance?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "67850fc7-3977-47b3-b32a-1bcb20b4cb08",
+              "leftValue": "={{ $json.approval }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "id": "2694976e-7176-4083-9b37-f9698fd5fb79",
+      "name": "Minta Approval Tim Finance",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "-5382260881",
+        "text": "=Finance review: {{ $json.order_id }} — Rp{{ $json.amount }}.\nApproval stays pending until you decide. Local test: use the signed resume link with decision and your allowlisted Telegram user ID.\nApprove: {{ $execution.resumeUrl + '&keputusan=approve&actor=8795919880' }}\nDecline: {{ $execution.resumeUrl + '&keputusan=decline&actor=8795919880' }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "position": [
+        1750,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "1cc976ae-b8cf-4ef2-9ddd-588d1b019fdc",
+      "name": "Tunggu Keputusan Finance",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "position": [
+        2000,
+        0
+      ],
+      "webhookId": "72f06c3b-b664-456e-af39-552f240b7df0"
+    },
+    {
+      "id": "c736dd2b-0f5d-4d30-86c9-1137a747c463",
+      "name": "Simpan Keputusan Finance",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.finance_decision($1,$2,$3)) AS x(order_id text,kind text,amount numeric,key text,status text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Catat Tindakan Idempotent\").first().json.key,$json.query.keputusan,$json.query.actor] }}"
+        }
+      },
+      "position": [
+        2250,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "58530f89-c390-462b-ab0d-75b35cf3bf99",
+      "name": "Finance Menyetujui?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a4fa7e6-f1fc-4b69-8e66-8a14f52597ae",
+              "leftValue": "={{ $json.status === \"approved\" }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2500,
+        0
+      ]
+    },
+    {
+      "id": "ff255bd7-ad4a-463c-965b-0ccfa6e18d8f",
+      "name": "Panggil Payment Idempotent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "=http://mock-api:8080/payments/{{ $json.kind === 'voucher' ? 'vouchers' : 'refunds' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({order_id:$json.order_id,amount:Number($json.amount)}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "position": [
+        2750,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c2d4b5b3-cbe6-41bb-9271-8a0e07b5f440",
+      "name": "Catat Payment Selesai",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.complete_payment($1,$2)) AS x(order_id text,amount numeric,kind text,payment_ref text,key text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Recheck and Claim Payment\").first().json.key,$json.voucher_id || $json.refund_id] }}"
+        }
+      },
+      "position": [
+        3000,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "e12898d0-15c6-40e5-8f24-33ddc57d8fa4",
+      "name": "Notifikasi Pelanggan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/local-test-notification-failure",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'push',title:'H8Mart '+$json.kind,text:'Order '+$json.order_id+': '+$json.kind+' Rp'+$json.amount+' berhasil. Ref '+$json.payment_ref}) }}",
+        "options": {}
+      },
+      "position": [
+        3250,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "4daf5e3f-d5dc-412f-a552-ebf9fd8202ed",
+      "name": "Dead Letter Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.fail_payment($1,$2)) AS x(business_key text,error_message text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Recheck and Claim Payment\").first().json.key,$execution.id] }}"
+        }
+      },
+      "position": [
+        3000,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "c184dea6-508b-4aef-9a6d-97ed4611bb72",
+      "name": "Gagal Payment Business Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "throw new Error('order_id='+$json.business_key+'; Payment gagal setelah 3 percobaan: '+$json.error_message);"
+      },
+      "position": [
+        3250,
+        0
+      ]
+    },
+    {
+      "id": "7e05368b-dd4c-4f19-8e8f-aa2bef540e38",
+      "name": "Governance WF4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -700
+      ],
+      "parameters": {
+        "content": "## Governance · WF4\n\nOwner: Faatihah Rahmah Suwandi (pemilik milestone)\nBackup Owner: Tim Operations (peran simulasi)\n\nTujuan: Memproses voucher dan refund simulasi sesuai kebijakan; Finance menyetujui nominal besar.\nDependency: PostgreSQL ops.compensations/refund_actions, Payment/Notification mock, Telegram Finance dan callback receiver VPS.\nTrigger: Webhook delivery.late atau order.failed; approval manusia untuk refund > Rp100.000.\nReliability: Idempotency dan nominal dari database; retry 3; kegagalan permanen ke dead-letter dan WF5. Tidak ada pembayaran nyata.\n\nRiwayat Perubahan:\n- 2026-12-08 · Tambahkan owner, dokumentasi dan tag; logika bisnis dipertahankan.\n\nPanduan: docs/05-readme-solusi.md; rollback memakai export sebelum perubahan, tanpa menghapus volume.\n\nSafeguards added: confirmed stock gate, transactional replays, 24h recovery notices, scoped merchant access, and final payment rechecks. Local tests precede VPS rollout. See docs/06-safeguards.md.",
+        "height": 530,
+        "width": 600,
+        "color": 5
+      }
+    },
+    {
+      "id": "5ffd4244-261c-49f1-a8fe-e3d7ec5d95e8",
+      "name": "Recheck and Claim Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.claim_payment($1,$2)) AS x(pay boolean,key text,kind text,amount numeric,order_id text,reason text)",
+        "options": {
+          "queryReplacement": "={{ [$json.key,$execution.id] }}"
+        }
+      },
+      "position": [
+        1690,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "3b8d5697-73b8-4d56-bbdc-61d16a33f2d4",
+      "name": "Payment Claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bee84b6f-d630-46d6-b5e7-7c822a313219",
+              "leftValue": "={{ $json.pay === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1890,
+        400
+      ]
+    },
+    {
+      "id": "65b28f24-e588-449d-9b35-487d05c0152a",
+      "name": "Record Customer Notification Failure",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.queue_ops($1,'Customer notification needs review for completed payment. Retry notification only, never repeat payment.')",
+        "options": {
+          "queryReplacement": "={{ [\"payment-notify:\"+$(\"Catat Payment Selesai\").first().json.key] }}"
+        }
+      },
+      "position": [
+        2600,
+        500
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "371992a7-8473-4f07-9a47-e040e168763c",
+      "name": "Deliver Pending Notices",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "H8StockNoticeDelivery",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "position": [
+        2200,
+        900
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Terima Event Kompensasi": {
+      "main": [
+        [
+          {
+            "node": "Ambil Order dan Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Ambil Order dan Event": {
+      "main": [
+        [
+          {
+            "node": "Kebijakan Voucher dan Refund",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Kebijakan Voucher dan Refund": {
+      "main": [
+        [
+          {
+            "node": "Layak Diproses?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Layak Diproses?": {
+      "main": [
+        [
+          {
+            "node": "Catat Tindakan Idempotent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Catat Tindakan Idempotent": {
+      "main": [
+        [
+          {
+            "node": "Tindakan Baru?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tindakan Baru?": {
+      "main": [
+        [
+          {
+            "node": "Perlu Finance?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perlu Finance?": {
+      "main": [
+        [
+          {
+            "node": "Minta Approval Tim Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recheck and Claim Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Minta Approval Tim Finance": {
+      "main": [
+        [
+          {
+            "node": "Tunggu Keputusan Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Tunggu Keputusan Finance": {
+      "main": [
+        [
+          {
+            "node": "Simpan Keputusan Finance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Simpan Keputusan Finance": {
+      "main": [
+        [
+          {
+            "node": "Finance Menyetujui?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Finance Menyetujui?": {
+      "main": [
+        [
+          {
+            "node": "Recheck and Claim Payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Panggil Payment Idempotent": {
+      "main": [
+        [
+          {
+            "node": "Catat Payment Selesai",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dead Letter Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catat Payment Selesai": {
+      "main": [
+        [
+          {
+            "node": "Notifikasi Pelanggan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Dead Letter Payment": {
+      "main": [
+        [
+          {
+            "node": "Gagal Payment Business Key",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Recheck and Claim Payment": {
+      "main": [
+        [
+          {
+            "node": "Payment Claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Claimed?": {
+      "main": [
+        [
+          {
+            "node": "Panggil Payment Idempotent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notifikasi Pelanggan": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Record Customer Notification Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Customer Notification Failure": {
+      "main": [
+        [
+          {
+            "node": "Deliver Pending Notices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "047b4bb3-18fa-442c-9786-82f952fb3e1c",
+  "activeVersionId": "5caa24e9-e0da-43d0-babb-adff0b173002",
+  "versionCounter": 3,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [
+    {
+      "updatedAt": "2026-12-08T15:40:57.517Z",
+      "createdAt": "2026-12-08T15:40:57.517Z",
+      "id": "H8MartMilestoneTag",
+      "name": "h8mart-milestone"
+    }
+  ],
+  "shared": [
+    {
+      "updatedAt": "2026-12-03T10:55:02.049Z",
+      "createdAt": "2026-12-03T10:55:02.049Z",
+      "role": "workflow:owner",
+      "workflowId": "Rs2xxjwZmx1bEnMv",
+      "projectId": "O01lTmTdio1mvzj0",
+      "project": {
+        "updatedAt": "2026-12-02T12:34:25.780Z",
+        "createdAt": "2026-12-01T13:22:55.926Z",
+        "id": "O01lTmTdio1mvzj0",
+        "name": "Faatihah Rahmah Suwandi <faatihahrs@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "46ab1f73-9f3c-4aba-aa5e-967b4b898672"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

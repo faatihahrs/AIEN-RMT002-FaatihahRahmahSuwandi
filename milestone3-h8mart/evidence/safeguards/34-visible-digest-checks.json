@@ -1,0 +1,60 @@
+{
+  "environment": "local",
+  "method": "Exact digest branch with scoped MCP and Telegram. Test-only zero-order override after read-only KPI query; no core data edits.",
+  "populated": {
+    "http": 200,
+    "execution": {
+      "id": 713,
+      "status": "success",
+      "workflow": "H8VisibleDigestTest",
+      "gate": true,
+      "failure": false,
+      "mcp": true,
+      "sent": true
+    },
+    "independent_sql_counts_match": true,
+    "independent_sql_rates_match": true,
+    "report": {
+      "on_time": "111",
+      "sla_rate": "82.84",
+      "cancelled": "25",
+      "delivered": "134",
+      "cancel_rate": "15.43",
+      "report_date": "2026-12-02",
+      "total_orders": "162",
+      "cancellation_reasons": "M001: kurir tidak ada (6 orders); M003: stok habis (8 orders); M006: kurir tidak ada (1 orders)"
+    }
+  },
+  "empty": {
+    "http": 500,
+    "execution": {
+      "id": 717,
+      "status": "error",
+      "workflow": "H8VisibleDigestTest",
+      "gate": true,
+      "failure": true,
+      "mcp": false,
+      "sent": false
+    },
+    "no_mcp_or_success_digest": true,
+    "central_error_workflow": {
+      "id": 718,
+      "status": "success",
+      "workflow": "u45u6fvoRfmuOlYh",
+      "gate": false,
+      "failure": true,
+      "mcp": false,
+      "sent": false
+    }
+  },
+  "passed": true,
+  "final_state": {
+    "main_wf1_published": true,
+    "three_schedules_disabled": true,
+    "scoped_mcp_and_telegram_unchanged": true,
+    "atomic_stock_and_order_calls_unchanged": true,
+    "temporary_test_endpoint_unpublished": true,
+    "portable_placeholders_verified": true,
+    "vps_changed": false
+  }
+}

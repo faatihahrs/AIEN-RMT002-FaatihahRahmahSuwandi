@@ -1,0 +1,94 @@
+{
+  "payments/vouchers": {
+    "count": 2,
+    "calls": 9,
+    "vouchers": [
+      {
+        "idempotency_key": "h8mart-voucher-HM-SP-001",
+        "voucher_id": "VC-00001",
+        "order_id": "HM-SP-001",
+        "amount": 10000,
+        "status": "succeeded",
+        "replayed": false
+      },
+      {
+        "idempotency_key": "h8mart-voucher-HM-SP-002",
+        "voucher_id": "VC-00002",
+        "order_id": "HM-SP-002",
+        "amount": 30000,
+        "status": "succeeded",
+        "replayed": false
+      }
+    ]
+  },
+  "payments/refunds": {
+    "count": 3,
+    "calls": 9,
+    "refunds": [
+      {
+        "idempotency_key": "h8mart-refund-HM-SP-003",
+        "refund_id": "RF-00001",
+        "order_id": "HM-SP-003",
+        "amount": 80000,
+        "status": "succeeded",
+        "replayed": false
+      },
+      {
+        "idempotency_key": "h8mart-refund-HM-SP-004",
+        "refund_id": "RF-00002",
+        "order_id": "HM-SP-004",
+        "amount": 296000,
+        "status": "succeeded",
+        "replayed": false
+      },
+      {
+        "idempotency_key": "h8mart-refund-HM-SP-008",
+        "refund_id": "RF-00003",
+        "order_id": "HM-SP-008",
+        "amount": 80000,
+        "status": "succeeded",
+        "replayed": false
+      }
+    ]
+  },
+  "notify/messages": {
+    "count": 5,
+    "messages": [
+      {
+        "id": 1,
+        "channel": "push",
+        "title": "H8Mart voucher",
+        "text": "Order HM-SP-001: voucher Rp10000 berhasil. Ref VC-00001",
+        "received_at": "2026-12-03T10:55:21.635Z"
+      },
+      {
+        "id": 2,
+        "channel": "push",
+        "title": "H8Mart refund",
+        "text": "Order HM-SP-003: refund Rp80000 berhasil. Ref RF-00001",
+        "received_at": "2026-12-03T10:55:26.720Z"
+      },
+      {
+        "id": 3,
+        "channel": "push",
+        "title": "H8Mart refund",
+        "text": "Order HM-SP-004: refund Rp296000 berhasil. Ref RF-00002",
+        "received_at": "2026-12-03T10:56:03.812Z"
+      },
+      {
+        "id": 4,
+        "channel": "push",
+        "title": "H8Mart refund",
+        "text": "Order HM-SP-008: refund Rp80000 berhasil. Ref RF-00003",
+        "received_at": "2026-12-03T10:56:36.098Z"
+      },
+      {
+        "id": 5,
+        "channel": "push",
+        "title": "H8Mart voucher",
+        "text": "Order HM-SP-002: voucher Rp30000 berhasil. Ref VC-00002",
+        "received_at": "2026-12-03T10:56:53.869Z"
+      }
+    ]
+  }
+}

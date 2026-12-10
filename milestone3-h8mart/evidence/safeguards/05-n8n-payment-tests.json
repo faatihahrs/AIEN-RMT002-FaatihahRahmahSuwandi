@@ -1,0 +1,48 @@
+[
+  {
+    "case": "refund",
+    "order_id": "LOCAL-PAY-c95a89",
+    "expected": "refunded",
+    "actual": "refunded",
+    "passed": true
+  },
+  {
+    "case": "refund repeated event does not call Payment",
+    "passed": true,
+    "before_calls": 1,
+    "after_calls": 1
+  },
+  {
+    "case": "voucher",
+    "order_id": "LOCAL-PAY-487b43",
+    "expected": "issued",
+    "actual": "issued",
+    "passed": true
+  },
+  {
+    "case": "voucher repeated event does not call Payment",
+    "passed": true,
+    "before_calls": 2,
+    "after_calls": 2
+  },
+  {
+    "case": "retry",
+    "order_id": "LOCAL-PAY-b97d97",
+    "expected": "refunded",
+    "actual": "refunded",
+    "passed": true
+  },
+  {
+    "case": "retry repeated event does not call Payment",
+    "passed": true,
+    "before_calls": 4,
+    "after_calls": 4
+  },
+  {
+    "case": "permanent",
+    "order_id": "LOCAL-PAY-1a176b-099",
+    "expected": "failed",
+    "actual": "failed",
+    "passed": true
+  }
+]

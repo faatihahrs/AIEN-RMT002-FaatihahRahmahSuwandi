@@ -1,0 +1,17 @@
+{
+  "environment": "VPS",
+  "source": "user Telegram screenshot and Caddy POST status trace",
+  "decisions": {
+    "VPS-CLOSE-20261210-APPROVE": "declined by user",
+    "VPS-CLOSE-20261210-DECLINE": "approved by user"
+  },
+  "callback_http_statuses": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "ledger_and_final_payment_count": "pending verification",
+  "private_merchant_chat": "not Finance group; use private bot chat",
+  "screenshot_privacy": "original includes unrelated Telegram sidebar; obtain chat-only submission image"
+}

@@ -1,0 +1,36 @@
+{
+  "environment": "VPS",
+  "domain": "https://h8mart-aien2frs.duckdns.org",
+  "checks": [
+    {
+      "path": "/healthz",
+      "http_status": 0,
+      "response": "<urlopen error timed out>"
+    },
+    {
+      "path": "/mcp/h8mart-merchant-tools",
+      "http_status": 0,
+      "response": "<urlopen error timed out>"
+    },
+    {
+      "path": "/webhook/h8mart-order-created",
+      "http_status": 0,
+      "response": "<urlopen error timed out>"
+    },
+    {
+      "path": "/webhook/h8mart-merchant-question",
+      "http_status": 0,
+      "response": "<urlopen error timed out>"
+    },
+    {
+      "path": "/webhook/delivery-late",
+      "http_status": 0,
+      "response": "<urlopen error timed out>"
+    },
+    {
+      "path": "/webhook/order-failed",
+      "http_status": 0,
+      "response": "<urlopen error timed out>"
+    }
+  ]
+}

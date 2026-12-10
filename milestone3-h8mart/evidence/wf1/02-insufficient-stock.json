@@ -1,0 +1,14 @@
+{
+  "status": 409,
+  "response": {
+    "item": [
+      {
+        "sku": "SKU-007",
+        "diminta": 999,
+        "tersedia": 12
+      }
+    ],
+    "alasan": "stok_habis",
+    "status": "ditolak"
+  }
+}

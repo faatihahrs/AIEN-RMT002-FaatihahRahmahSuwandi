@@ -1,0 +1,1 @@
+[{"test":"confidence at threshold","passed":true},{"test":"confidence below threshold","passed":true},{"test":"empty answer","passed":true},{"test":"empty evidence","passed":true},{"test":"NaN confidence","passed":true},{"test":"invalid structure","passed":true},{"test":"provider failure","passed":true},{"test":"explicit escalation","passed":true}]

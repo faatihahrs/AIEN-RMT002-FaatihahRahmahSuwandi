@@ -1,0 +1,44 @@
+{
+  "verified_at": "2026-12-03T21:24:26.408512+07:00",
+  "domain": "h8mart-aien2frs.duckdns.org",
+  "public_ipv4": "3.27.25.53",
+  "region": "ap-southeast-2",
+  "n8n_version": "2.44.7",
+  "https_editor_status": 200,
+  "tls_verification_result": 0,
+  "http_redirect_status": 308,
+  "public_mcp_status": 403,
+  "services": [
+    "n8n",
+    "task-runners",
+    "postgres",
+    "mock-api",
+    "postgrest",
+    "uptime-kuma",
+    "caddy"
+  ],
+  "workflow_import_count": 5,
+  "workflows_published": true,
+  "credential_import_count": 6,
+  "pending": [
+    "Submission documentation, evidence review and remaining rubric audit"
+  ],
+  "owner_account_ready": true,
+  "local_wf1_schedule_published": false,
+  "vps_sync": {
+    "merchants_total": 12,
+    "merchants_ok": 11,
+    "rows_synced": 188,
+    "new_stockouts": 2,
+    "duration_ms": 6888
+  },
+  "ai_devset_response_checks": {
+    "passed": 10,
+    "total": 10
+  },
+  "finance_tests": {
+    "approved_refund": "passed",
+    "declined_refund": "passed",
+    "permanent_failure_dead_letter_and_ops_alert": "passed"
+  }
+}

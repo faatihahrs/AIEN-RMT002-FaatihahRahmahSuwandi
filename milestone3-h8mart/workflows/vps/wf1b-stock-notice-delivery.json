@@ -1,0 +1,320 @@
+{
+  "id": "H8StockNoticeDelivery",
+  "name": "Milestone - Stock and Ops Notice Delivery",
+  "active": false,
+  "nodes": [
+    {
+      "id": "2489650c-d850-4e4c-bfa9-c67184a73570",
+      "name": "Called After Stock or Payment",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "e0d65954-c21a-4773-859a-773d5869ae42",
+      "name": "Claim One Eligible Notice",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.claim_notice() AS notice",
+        "options": {}
+      },
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "3179cf4f-e96e-4922-8720-892dc69703cb",
+      "name": "Notice Available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "03e7e067-09a7-4da0-9ec2-e282d9210953",
+              "leftValue": "={{ !!$json.notice }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "id": "540ba605-de4d-4b29-ad69-d268b008a386",
+      "name": "Send Verified Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "parameters": {
+        "chatId": "={{ $json.notice.chat_id || '-5378984812' }}",
+        "text": "={{ (()=>{const n=$json.notice;const t=String(n.text||'');let title='🔔 Operations update',next='Ops: review the details and take the appropriate action.';\nif(n.kind==='stock_recovery'){title='🛍️ Your requested stock is available';next='✅ You can try placing your order again. This message does not create an order or reserve stock. Availability will be checked again when you order.';}\nelse if(t.startsWith('Stock unconfirmed:')){title='⚠️ Shop stock could not be confirmed';next='New orders for this shop are paused. Saved quantities were kept; they do not mean stock is currently confirmed. A valid scheduled or manual update can reopen ordering.';}\nelse if(t.startsWith('Stock connection recovered:')){title='✅ Shop stock connection recovered';next='Products included in the valid update can be ordered if enough stock is available. Products left out remain unconfirmed.';}\nelse if(t.startsWith('Newly out of stock')){title='📉 Products have become out of stock';next='Check these products with the shop. Orders requiring more than the confirmed available quantity cannot be accepted.';}\nelse if(/notification/i.test(t)){title='⚠️ A notification needs review';next='Check whether the message was delivered before resending it. Retry only the notification; do not repeat a completed payment.';}\nelse if(/Payment|Refund|Voucher/i.test(t)){title='⚠️ A payment decision needs review';next='Check the saved payment and approval records. Do not issue another payment until the outcome is confirmed.';}\nconst esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return esc(title+'\\n\\n'+t+'\\n\\n➡️ '+next);})() }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "c22721c6-8868-475d-a165-bd2735fdfe2a",
+      "name": "Record Delivered Notice",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.finish_notice($1,true,$2)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Claim One Eligible Notice\").item.json.notice.id,String($json.message_id || $json.result?.message_id || \"acknowledged\")] }}"
+        }
+      },
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "7be3bbce-2c97-4c40-abae-98b5356ea605",
+      "name": "Record Uncertain Delivery",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.finish_notice($1,false,NULL)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Claim One Eligible Notice\").item.json.notice.id] }}"
+        }
+      },
+      "position": [
+        880,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "256c0dc7-8b93-4fc6-a23a-5b338afe247c",
+      "name": "Bound Delivery Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const count=$('Claim One Eligible Notice').all().length; return [{json:{again:count<30}}];"
+      },
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "id": "995b1771-5f41-450f-aad9-6cbee9d06eb5",
+      "name": "More Notices?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a5e02489-4657-4810-b8b7-8ef027012e4f",
+              "leftValue": "={{ $json.again }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1300,
+        0
+      ]
+    },
+    {
+      "id": "6786ff7a-7261-498b-8480-421c576fe755",
+      "name": "Delivery Batch Complete",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{delivery_batch_complete:true}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Called After Stock or Payment": {
+      "main": [
+        [
+          {
+            "node": "Claim One Eligible Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim One Eligible Notice": {
+      "main": [
+        [
+          {
+            "node": "Notice Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notice Available?": {
+      "main": [
+        [
+          {
+            "node": "Send Verified Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delivery Batch Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Verified Notice": {
+      "main": [
+        [
+          {
+            "node": "Record Delivered Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Uncertain Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Delivered Notice": {
+      "main": [
+        [
+          {
+            "node": "Bound Delivery Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Uncertain Delivery": {
+      "main": [
+        [
+          {
+            "node": "Bound Delivery Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bound Delivery Batch": {
+      "main": [
+        [
+          {
+            "node": "More Notices?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "More Notices?": {
+      "main": [
+        [
+          {
+            "node": "Claim One Eligible Notice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delivery Batch Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "versionId": "142850ed-94a9-4778-9359-272b2ff75663",
+  "pinData": {}
+}

@@ -1,0 +1,66 @@
+{
+  "environment": "VPS",
+  "source": "user supplied terminal output",
+  "changed_quantity_conflict": 409,
+  "controlled_error_execution": {
+    "id": 1404,
+    "status": "error",
+    "http": 500
+  },
+  "wf5_execution": {
+    "id": 1405,
+    "status": "success"
+  },
+  "notification": {
+    "id": 4,
+    "business_key": "VPS-WF5-CLOSE-20261210",
+    "source_workflow": "TEST ONLY - VPS controlled WF5 closeout error",
+    "node": "Deliberate closeout failure"
+  },
+  "payment_calls_before": 3,
+  "payment_calls_after": 3,
+  "schedules_disabled": [
+    "Jadwal Sinkron 15 Menit",
+    "Jadwal Digest 07 WIB",
+    "Watchdog 5 Menit"
+  ],
+  "waiting_finance_executions": [],
+  "temporary_ssh_listeners_stopped": [
+    "2222"
+  ],
+  "temporary_error_source_unpublished": true,
+  "post_restart_endpoint_verification": [
+    {
+      "path": "/healthz",
+      "http": 200
+    },
+    {
+      "path": "/console",
+      "http": 401
+    },
+    {
+      "path": "/mcp/h8mart-merchant-tools",
+      "http": 403
+    },
+    {
+      "path": "/webhook/h8mart-vps-stock-check-20261210",
+      "http": 404
+    },
+    {
+      "path": "/webhook/h8mart-vps-digest-check-20261210",
+      "http": 404
+    },
+    {
+      "path": "/webhook/h8mart-vps-controlled-error-20261210",
+      "http": 404
+    },
+    {
+      "path": "/webhook/h8mart-order-created",
+      "http": 403
+    },
+    {
+      "path": "/webhook/h8mart-merchant-question",
+      "http": 403
+    }
+  ]
+}

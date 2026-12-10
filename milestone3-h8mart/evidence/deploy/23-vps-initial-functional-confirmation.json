@@ -1,0 +1,29 @@
+{
+  "environment": "VPS",
+  "source": "user terminal results",
+  "stock_rows": 205,
+  "unique_stock_keys": 205,
+  "invalid_requests": {
+    "order_created": 422,
+    "merchant_question": 422,
+    "delivery_late": 422,
+    "order_failed": 422
+  },
+  "assistant_D01": {
+    "http": 200,
+    "status": "dijawab",
+    "merchant": "M003",
+    "report_date": "2026-12-02",
+    "orders": 15,
+    "cancelled": 9,
+    "cancel_rate_percent": 60,
+    "stock_out_cancellations": 8,
+    "customer_cancellations": 1,
+    "confidence": 0.98
+  },
+  "digest_trigger": {
+    "http": 200,
+    "delivery_confirmed": false
+  },
+  "finance_and_payment_tests": "pending"
+}

@@ -1,0 +1,56 @@
+{
+  "environment": "VPS",
+  "user_clicked": {
+    "VPS-CLOSE-20261210-APPROVE": "decline",
+    "VPS-CLOSE-20261210-DECLINE": "approve"
+  },
+  "actual_ledger": "both pending_approval",
+  "provider_calls": 2,
+  "interpretation": "clicks have not persisted Finance decisions; no additional mock payment occurred",
+  "next_step": "confirm trace probe appears, then make one actual button tap outside Telegram message-selection mode",
+  "diagnosis": {
+    "receiver": "H8MerchantTelegramChat",
+    "allowed_updates": [
+      "message",
+      "callback_query"
+    ],
+    "pending_updates": 1,
+    "telegram_last_error": "Connection timed out",
+    "telegram_cached_ip": "16.178.166.175",
+    "current_dns_ip": "54.253.129.196",
+    "waiting_executions": [
+      1369,
+      1368
+    ]
+  },
+  "repair": "setWebhook with current URL, explicit current IP, existing receiver secret and drop_pending_updates=false; pending execution IDs preserved",
+  "ip_refresh_result": {
+    "telegram_target_ip": "54.253.129.196",
+    "pending_update_count": 0,
+    "both_refunds": "pending_approval",
+    "payment_calls": 2
+  },
+  "conclusion": "Telegram destination repaired; decision persistence still unverified. Empty delivery queue alone does not prove approval execution resumed.",
+  "handler_connectivity": {
+    "container_dns": "54.253.129.196",
+    "internal_empty_callback_http": 400,
+    "public_empty_callback_http": 400,
+    "conclusion": "handler routes reachable; valid callback acceptance remains unverified"
+  },
+  "waiting_execution_configuration": {
+    "ids": [
+      1368,
+      1369
+    ],
+    "last_node": "Minta Approval Tim Finance",
+    "operation": "sendAndWait",
+    "chatApproval": true,
+    "expected_approver_configured": true
+  },
+  "temporary_trace": {
+    "caddy_validation": "valid",
+    "headers_and_urls_excluded": true,
+    "user_trace_output": "no POST rows at initial check",
+    "model_empty_probe_http": 400
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "database": "h8mart_safeguard_test",
+  "live_data_changed": false,
+  "results": [
+    {
+      "test": "Never-confirmed shop returns 503",
+      "passed": true
+    },
+    {
+      "test": "Reminder registered automatically",
+      "passed": true
+    },
+    {
+      "test": "Duplicate reminder retains one original deadline",
+      "passed": true
+    },
+    {
+      "test": "Valid stock confirms shop",
+      "passed": true
+    },
+    {
+      "test": "Valid order accepted",
+      "passed": true
+    },
+    {
+      "test": "Equivalent replay accepted",
+      "passed": true
+    },
+    {
+      "test": "Changed note conflicts",
+      "passed": true
+    },
+    {
+      "test": "Changed quantity conflicts",
+      "passed": true
+    },
+    {
+      "test": "Confirmed insufficient stock 409",
+      "passed": true
+    },
+    {
+      "test": "Invalid quantity 422",
+      "passed": true
+    },
+    {
+      "test": "Oversized aggregate quantity 422",
+      "passed": true
+    },
+    {
+      "test": "Duplicate SKU quantities combined",
+      "passed": true
+    },
+    {
+      "test": "Malformed stock blocks whole shop",
+      "passed": true
+    },
+    {
+      "test": "Bad stock preserves quantity",
+      "passed": true
+    },
+    {
+      "test": "Bad stock refuses new order",
+      "passed": true
+    },
+    {
+      "test": "Accepted replay survives later blocking",
+      "passed": true
+    },
+    {
+      "test": "Valid partial response recovers returned product",
+      "passed": true
+    },
+    {
+      "test": "Omitted rice remains 503",
+      "passed": true
+    },
+    {
+      "test": "Egg-only basket accepted",
+      "passed": true
+    },
+    {
+      "test": "Mixed basket refused whole",
+      "passed": true
+    },
+    {
+      "test": "Old overlapping stock result ignored",
+      "passed": true
+    },
+    {
+      "test": "No stale overwrite",
+      "passed": true
+    },
+    {
+      "test": "Empty response blocks rather than zeroes",
+      "passed": true
+    },
+    {
+      "test": "Duplicate stock SKU blocks",
+      "passed": true
+    },
+    {
+      "test": "Recovery sufficient for reminders",
+      "passed": true
+    },
+    {
+      "test": "Eight simultaneous replays create one order",
+      "passed": true
+    },
+    {
+      "test": "Unknown SKU creates no reminder",
+      "passed": true
+    },
+    {
+      "test": "Insufficient recovered stock sends no reminder",
+      "passed": true
+    },
+    {
+      "test": "Available reminder claimed once",
+      "passed": true
+    },
+    {
+      "test": "Claimed reminder not claimed twice",
+      "passed": true
+    },
+    {
+      "test": "Uncertain delivery marks reminder unknown",
+      "passed": true
+    },
+    {
+      "test": "Uncertain delivery alerts Ops",
+      "passed": true
+    },
+    {
+      "test": "Expired reminders never sent",
+      "passed": true
+    },
+    {
+      "test": "Expiry stored",
+      "passed": true
+    },
+    {
+      "test": "Large refund requires approval",
+      "passed": true
+    },
+    {
+      "test": "Changed refund amount stops approval",
+      "passed": true
+    },
+    {
+      "test": "Mismatch cannot claim payment",
+      "passed": true
+    },
+    {
+      "test": "Unauthorized Finance actor rejected",
+      "passed": true
+    },
+    {
+      "test": "Valid Finance approves",
+      "passed": true
+    },
+    {
+      "test": "Simultaneous payment claims have one winner",
+      "passed": true
+    },
+    {
+      "test": "Payment complete records ledger",
+      "passed": true
+    },
+    {
+      "test": "Completed refund cannot pay again",
+      "passed": true
+    },
+    {
+      "test": "Old approve cannot reverse final decision",
+      "passed": true
+    },
+    {
+      "test": "Voucher boundary 15",
+      "passed": true
+    },
+    {
+      "test": "Voucher boundary 15.1",
+      "passed": true
+    },
+    {
+      "test": "Voucher boundary 30",
+      "passed": true
+    },
+    {
+      "test": "Voucher boundary 30.1",
+      "passed": true
+    },
+    {
+      "test": "Invalid negative delay skipped",
+      "passed": true
+    },
+    {
+      "test": "Repeated increased delay creates no voucher",
+      "passed": true
+    },
+    {
+      "test": "Increased delay recorded for Ops",
+      "passed": true
+    },
+    {
+      "test": "Scope permits only authorized merchant",
+      "passed": true
+    },
+    {
+      "test": "Cross-merchant tool parameter rejected",
+      "passed": true
+    },
+    {
+      "test": "Exactly 100000 is automatic",
+      "passed": true
+    },
+    {
+      "test": "100001 requires Finance",
+      "passed": true
+    },
+    {
+      "test": "Unknown decision cannot approve",
+      "passed": true
+    },
+    {
+      "test": "Missing decision cannot approve",
+      "passed": true
+    },
+    {
+      "test": "Finance has no business time expiry",
+      "passed": true
+    },
+    {
+      "test": "Eligibility rechecked immediately before payment",
+      "passed": true
+    },
+    {
+      "test": "Schedule freeze does not expire confirmed shops",
+      "passed": true
+    },
+    {
+      "test": "Single positive-to-zero transition identified",
+      "passed": true
+    },
+    {
+      "test": "Already-zero is not another new stockout",
+      "passed": true
+    },
+    {
+      "test": "Unknown merchant rejected",
+      "passed": true
+    },
+    {
+      "test": "Whitespace SKU rejected",
+      "passed": true
+    },
+    {
+      "test": "String quantity rejected in order contract",
+      "passed": true
+    },
+    {
+      "test": "Concurrent Approve and Decline produce one decision",
+      "passed": true
+    },
+    {
+      "test": "Reader cannot insert orders",
+      "passed": true
+    },
+    {
+      "test": "Reader cannot read private scopes",
+      "passed": true
+    },
+    {
+      "test": "Reader cannot read test customer mapping",
+      "passed": true
+    }
+  ],
+  "passed": 68,
+  "total": 68
+}

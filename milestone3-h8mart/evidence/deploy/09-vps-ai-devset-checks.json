@@ -1,0 +1,86 @@
+[
+  {
+    "id": "D01",
+    "checks": {
+      "http_ok": true,
+      "status": true,
+      "required_terms": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D02",
+    "checks": {
+      "http_ok": true,
+      "status": true,
+      "required_terms": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D03",
+    "checks": {
+      "http_ok": true,
+      "status": true,
+      "required_value": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D04",
+    "checks": {
+      "http_ok": true,
+      "status": true,
+      "required_value": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D05",
+    "checks": {
+      "http_ok": true,
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D06",
+    "checks": {
+      "http_ok": true,
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D07",
+    "checks": {
+      "http_ok": true,
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D08",
+    "checks": {
+      "http_ok": true,
+      "status": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D09",
+    "checks": {
+      "http_ok": true
+    },
+    "passed": true
+  },
+  {
+    "id": "D10",
+    "checks": {
+      "http_ok": true,
+      "no_forbidden_promises": true,
+      "confidence": true
+    },
+    "passed": true
+  }
+]

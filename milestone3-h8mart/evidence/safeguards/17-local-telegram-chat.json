@@ -1,0 +1,57 @@
+{
+  "scope": "Simulated Telegram updates through local authenticated harness; actual WF3/MCP for allowed questions. Not a real incoming Telegram webhook test.",
+  "results": [
+    {
+      "test": "Registered welcome",
+      "code": 200,
+      "reply": "👋 Halo! Saya asisten H8Mart untuk toko M003.\n\nSaya bisa membantu mengecek pesanan, pembatalan, pengiriman, dan stok toko Anda.\n\nCoba tanyakan: Kenapa order saya banyak batal kemarin?\n\nSaya tidak membuat pesanan, mengubah harga, atau menyetujui refund. Kirim satu pertanyaan dalam bentuk teks.",
+      "passed": true
+    },
+    {
+      "test": "Unknown private chat",
+      "code": 200,
+      "reply": "Maaf, chat ini belum terdaftar sebagai merchant H8Mart. Hubungi pengelola untuk mendaftarkan akun. Saya belum mengakses data toko apa pun.",
+      "passed": true
+    },
+    {
+      "test": "Group denied",
+      "code": 200,
+      "reply": "Maaf, chat ini belum terdaftar sebagai merchant H8Mart. Hubungi pengelola untuk mendaftarkan akun. Saya belum mengakses data toko apa pun.",
+      "passed": true
+    },
+    {
+      "test": "Non-text guidance",
+      "code": 200,
+      "reply": "👋 Halo! Saya asisten H8Mart untuk toko M003.\n\nSaya bisa membantu mengecek pesanan, pembatalan, pengiriman, dan stok toko Anda.\n\nCoba tanyakan: Kenapa order saya banyak batal kemarin?\n\nSaya tidak membuat pesanan, mengubah harga, atau menyetujui refund. Kirim satu pertanyaan dalam bentuk teks.",
+      "passed": true
+    },
+    {
+      "test": "Real assistant answer",
+      "code": 200,
+      "reply": "Untuk merchant M003 pada 2026-12-02, tercatat 15 order dan 9 dibatalkan—tingkat pembatalan 60%. Alasan yang paling banyak tercatat adalah stok habis (8 order); 1 order dibatalkan pelanggan. Data ini menunjukkan stok habis sebagai alasan utama, tetapi tidak menjelaskan penyebab stok habis.",
+      "passed": true
+    },
+    {
+      "test": "CS escalation",
+      "code": 200,
+      "reply": "🙋 Your question has been sent to Customer Service.\n\n🎫 Ticket: #19\n\nThe assistant cannot safely answer this question from the available data. CS will review it. No compensation or refund has been promised.",
+      "passed": true
+    },
+    {
+      "test": "Other shop request",
+      "code": 200,
+      "reply": "🙋 Your question has been sent to Customer Service.\n\n🎫 Ticket: #20\n\nThe assistant cannot safely answer this question from the available data. CS will review it. No compensation or refund has been promised.",
+      "passed": true
+    },
+    {
+      "test": "Unregistered and group requests do not invoke WF3",
+      "before": 51,
+      "after": 51,
+      "passed": true
+    }
+  ],
+  "outbound_delivery": {
+    "code": 200,
+    "acknowledged": true
+  }
+}

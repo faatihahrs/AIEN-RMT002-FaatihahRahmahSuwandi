@@ -1,0 +1,26 @@
+[
+  {
+    "test": "Confirmed quantity available",
+    "passed": true
+  },
+  {
+    "test": "Blocked shop old quantity unconfirmed",
+    "passed": true
+  },
+  {
+    "test": "Omitted product unconfirmed",
+    "passed": true
+  },
+  {
+    "test": "No age expiry",
+    "passed": true
+  },
+  {
+    "test": "Other merchant blocked by database",
+    "passed": true
+  },
+  {
+    "test": "Final amount mismatch persists failed and creates no payment claim",
+    "passed": true
+  }
+]

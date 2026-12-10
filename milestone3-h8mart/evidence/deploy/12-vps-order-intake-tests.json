@@ -1,0 +1,51 @@
+[
+  {
+    "fixture": "event-order-created-ok.json",
+    "authenticated": false,
+    "http_status": 403,
+    "body": "Authorization data is wrong!"
+  },
+  {
+    "fixture": "event-order-created-ok.json",
+    "authenticated": true,
+    "http_status": 200,
+    "body": {
+      "status": "diterima",
+      "order_id": "HM-TEST-001"
+    }
+  },
+  {
+    "fixture": "event-order-created-ok.json",
+    "authenticated": true,
+    "http_status": 200,
+    "body": {
+      "status": "diterima",
+      "order_id": "HM-TEST-001"
+    }
+  },
+  {
+    "fixture": "event-order-created-stok-habis.json",
+    "authenticated": true,
+    "http_status": 409,
+    "body": {
+      "item": [
+        {
+          "sku": "SKU-007",
+          "diminta": 1,
+          "tersedia": 0
+        }
+      ],
+      "alasan": "stok_habis",
+      "status": "ditolak"
+    }
+  },
+  {
+    "fixture": "event-order-created-item-kosong.json",
+    "authenticated": true,
+    "http_status": 422,
+    "body": {
+      "status": "ditolak",
+      "alasan": "event_tidak_valid"
+    }
+  }
+]

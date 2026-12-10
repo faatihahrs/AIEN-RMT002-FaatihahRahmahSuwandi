@@ -1,0 +1,36 @@
+{
+  "environment": "VPS",
+  "source": "user supplied Telegram text and screenshot",
+  "digest": {
+    "delivered": true,
+    "report_date": "2026-12-02",
+    "orders": 162,
+    "cancelled": 25,
+    "cancel_rate": 15.43,
+    "on_time": 111,
+    "delivered_count": 134,
+    "sla_rate": 82.84,
+    "mcp_reasons": {
+      "M001": {
+        "reason": "kurir tidak ada",
+        "count": 6
+      },
+      "M003": {
+        "reason": "stok habis",
+        "count": 8
+      },
+      "M006": {
+        "reason": "kurir tidak ada",
+        "count": 1
+      }
+    }
+  },
+  "finance": {
+    "native_approve_decline_buttons_visible": true,
+    "approve_test_order": "VPS-CLOSE-20261210-APPROVE",
+    "decline_test_order": "VPS-CLOSE-20261210-DECLINE",
+    "amount_each": 100001,
+    "decisions_verified": false
+  },
+  "screenshot_publication": "Original includes unrelated Telegram sidebar; not copied to public evidence. Capture chat-only proof for submission."
+}

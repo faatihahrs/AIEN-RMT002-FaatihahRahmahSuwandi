@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-10",
+  "environment": "local editor only",
+  "capture_count": 40,
+  "files": [
+    {
+      "path": "evidence/wf1/40-local-canvas-overview.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/41-local-order-routing-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/42-local-order-validation-detail.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/43-local-order-stock-responses-detail.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/44-local-order-review-responses-detail.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/45-local-stock-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/46-local-stock-validation-detail.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/47-local-catalogue-summary-detail.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/48-local-stock-warning-checks-detail.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/49-local-stock-fetch-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/50-local-stock-save-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/51-local-failure-slow-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/52-local-stockout-summary-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/53-local-digest-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/54-local-digest-validation-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/55-local-digest-mcp-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf1/56-local-watchdog-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf2/40-local-canvas-overview.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf2/41-local-tools-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/40-local-canvas-overview.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/41-local-input-access-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/42-local-agent-tools-parser-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/43-local-purchase-help-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/44-local-cs-response-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/45-local-stock-help-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/46-local-telegram-adapter-overview.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/47-local-telegram-access-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/48-local-telegram-routing-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf3/49-local-telegram-reply-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/40-local-canvas-overview.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/41-local-event-policy-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/42-local-finance-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/43-local-finance-wait-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/44-local-payment-claim-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/45-local-payment-claim-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/46-local-payment-success-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/47-local-payment-failure-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf4/48-local-stored-result-section.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf5/40-local-canvas-overview.jpg",
+      "width": 761,
+      "height": 1269
+    },
+    {
+      "path": "evidence/wf5/41-local-alert-path-closeup.jpg",
+      "width": 761,
+      "height": 1269
+    }
+  ],
+  "workflow_execution_triggered": false,
+  "payment_triggered": false,
+  "published_drafts": false,
+  "vps_changed": false,
+  "note": "Current editor overview/detail images; not substitutes for execution/business-result evidence. Representative close-ups visually reviewed; final public repository review still pending."
+}

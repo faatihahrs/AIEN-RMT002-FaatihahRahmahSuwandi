@@ -1,0 +1,10 @@
+# Start only milestone supporting services:
+# docker compose up -d postgres mock-api postgrest uptime-kuma
+# Reconnect existing n8n after recreating its container:
+# docker network connect h8mart-ops_default phase3-n8n-1
+# Use h8mart-ops-postgres-1 as the milestone database host.
+services:
+  n8n:
+    profiles: [separate-n8n]
+  task-runners:
+    profiles: [separate-n8n]

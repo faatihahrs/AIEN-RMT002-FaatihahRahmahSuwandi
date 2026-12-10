@@ -1,0 +1,43 @@
+[
+  {
+    "path": "h8mart-order-created",
+    "http": 422,
+    "expected": 422,
+    "passed": true
+  },
+  {
+    "path": "order-failed",
+    "http": 422,
+    "expected": 422,
+    "passed": true
+  },
+  {
+    "path": "delivery-late",
+    "http": 404,
+    "expected": 404,
+    "passed": true
+  },
+  {
+    "test": "temporary endpoint disabled",
+    "path": "local-final-digest-check",
+    "http": 404,
+    "passed": true
+  },
+  {
+    "test": "temporary endpoint disabled",
+    "path": "local-final-stock-check",
+    "http": 404,
+    "passed": true
+  },
+  {
+    "test": "temporary endpoint disabled",
+    "path": "h8-local-empty-stock-verification",
+    "http": 404,
+    "passed": true
+  },
+  {
+    "test": "Authentication still required",
+    "http": 403,
+    "passed": true
+  }
+]

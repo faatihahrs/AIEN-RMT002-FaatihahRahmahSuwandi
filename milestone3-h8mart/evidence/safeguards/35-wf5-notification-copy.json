@@ -1,0 +1,18 @@
+{
+  "environment": "local only",
+  "controlled_error_http": 500,
+  "central_wf5_execution": {
+    "id": 720,
+    "status": "success",
+    "notification": true,
+    "telegram": true
+  },
+  "new_mock_notifications": 1,
+  "channel": "ops-alerts",
+  "business_key": "LOCAL-WF5-NOTICE",
+  "telegram_and_notification_nodes_completed": true,
+  "no_payment_requested": true,
+  "passed": true,
+  "temporary_test_endpoint_unpublished": true,
+  "portable_credential_placeholders_verified": true
+}

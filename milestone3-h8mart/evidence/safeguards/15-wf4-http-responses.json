@@ -1,0 +1,202 @@
+[
+  {
+    "test": "Invalid event",
+    "code": 422,
+    "body": {
+      "status": "ditolak",
+      "alasan": "event_tidak_valid"
+    },
+    "passed": true
+  },
+  {
+    "test": "Missing order",
+    "code": 404,
+    "body": {
+      "status": "ditolak",
+      "order_id": "LOCAL-NO-SUCH-ORDER",
+      "alasan": "unknown_order"
+    },
+    "passed": true
+  },
+  {
+    "test": "Invalid delay",
+    "code": 422,
+    "body": {
+      "status": "ditolak",
+      "alasan": "event_tidak_valid"
+    },
+    "passed": true
+  },
+  {
+    "test": "refund",
+    "code": 200,
+    "body": {
+      "status": "refunded",
+      "order_id": "LOCAL-RESP-6a104eb5",
+      "kind": "refund",
+      "amount": 80000,
+      "payment_ref": "RF-00005",
+      "replayed": false
+    },
+    "passed": true
+  },
+  {
+    "test": "refund replay",
+    "code": 200,
+    "body": {
+      "status": "refunded",
+      "order_id": "LOCAL-RESP-6a104eb5",
+      "kind": "refund",
+      "amount": 80000,
+      "payment_ref": "RF-00005",
+      "replayed": true
+    },
+    "passed": true
+  },
+  {
+    "test": "voucher",
+    "code": 200,
+    "body": {
+      "status": "voucher_issued",
+      "order_id": "LOCAL-RESP-48c0445a",
+      "kind": "voucher",
+      "amount": 10000,
+      "payment_ref": "VC-00002",
+      "replayed": false
+    },
+    "passed": true
+  },
+  {
+    "test": "voucher replay",
+    "code": 200,
+    "body": {
+      "status": "voucher_issued",
+      "order_id": "LOCAL-RESP-48c0445a",
+      "kind": "voucher",
+      "amount": 10000,
+      "payment_ref": "VC-00002",
+      "replayed": true
+    },
+    "passed": true
+  },
+  {
+    "test": "ineligible",
+    "code": 409,
+    "body": {
+      "status": "ditolak",
+      "order_id": "LOCAL-RESP-f5b0b915",
+      "alasan": "refund_not_eligible"
+    },
+    "passed": true
+  },
+  {
+    "test": "approval",
+    "code": 202,
+    "body": {
+      "status": "pending_approval",
+      "order_id": "LOCAL-RESP-5bb6c103",
+      "kind": "refund",
+      "amount": 100001,
+      "message": "Waiting for Finance decision; no refund has been paid."
+    },
+    "passed": true
+  },
+  {
+    "test": "approval replay",
+    "code": 202,
+    "body": {
+      "status": "pending_approval",
+      "order_id": "LOCAL-RESP-5bb6c103",
+      "kind": "refund",
+      "amount": 100001
+    },
+    "passed": true
+  },
+  {
+    "test": "failure",
+    "code": 502,
+    "body": {
+      "status": "review_required",
+      "alasan": "payment_outcome_uncertain",
+      "order_id": "LOCAL-RESP-93813e29-099",
+      "message": "Payment could not be confirmed. Ops must review before retrying payment."
+    },
+    "passed": true
+  },
+  {
+    "test": "failure replay",
+    "code": 409,
+    "body": {
+      "status": "review_required",
+      "order_id": "LOCAL-RESP-93813e29-099",
+      "kind": "refund",
+      "amount": 80000,
+      "alasan": "payment_review_required"
+    },
+    "passed": true
+  },
+  {
+    "test": "Six concurrent refund requests",
+    "responses": [
+      {
+        "code": 200,
+        "body": {
+          "status": "refunded",
+          "order_id": "LOCAL-RESP-CONCURRENT-6dedc49a",
+          "kind": "refund",
+          "amount": 80000,
+          "payment_ref": "RF-00006",
+          "replayed": false
+        }
+      },
+      {
+        "code": 202,
+        "body": {
+          "status": "processing",
+          "order_id": "LOCAL-RESP-CONCURRENT-6dedc49a",
+          "kind": "refund",
+          "amount": 80000
+        }
+      },
+      {
+        "code": 202,
+        "body": {
+          "status": "processing",
+          "order_id": "LOCAL-RESP-CONCURRENT-6dedc49a",
+          "kind": "refund",
+          "amount": 80000
+        }
+      },
+      {
+        "code": 202,
+        "body": {
+          "status": "processing",
+          "order_id": "LOCAL-RESP-CONCURRENT-6dedc49a",
+          "kind": "refund",
+          "amount": 80000
+        }
+      },
+      {
+        "code": 202,
+        "body": {
+          "status": "processing",
+          "order_id": "LOCAL-RESP-CONCURRENT-6dedc49a",
+          "kind": "refund",
+          "amount": 80000
+        }
+      },
+      {
+        "code": 202,
+        "body": {
+          "status": "processing",
+          "order_id": "LOCAL-RESP-CONCURRENT-6dedc49a",
+          "kind": "refund",
+          "amount": 80000
+        }
+      }
+    ],
+    "payment_call_delta": 1,
+    "completed_ledger_rows": 1,
+    "passed": true
+  }
+]

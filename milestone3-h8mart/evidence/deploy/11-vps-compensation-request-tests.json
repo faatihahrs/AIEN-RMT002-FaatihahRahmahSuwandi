@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "event-delivery-late-ringan.json",
+    "http_status": 200,
+    "body": {
+      "message": "Workflow was started"
+    }
+  },
+  {
+    "fixture": "event-delivery-late-berat.json",
+    "http_status": 200,
+    "body": {
+      "message": "Workflow was started"
+    }
+  },
+  {
+    "fixture": "event-order-failed-kecil.json",
+    "http_status": 200,
+    "body": {
+      "message": "Workflow was started"
+    }
+  },
+  {
+    "fixture": "event-order-failed-belum-bayar.json",
+    "http_status": 200,
+    "body": {
+      "message": "Workflow was started"
+    }
+  },
+  {
+    "fixture": "event-order-failed-besar.json",
+    "http_status": 200,
+    "body": {
+      "message": "Workflow was started"
+    }
+  },
+  {
+    "fixture": "event-order-failed-ditolak.json",
+    "http_status": 200,
+    "body": {
+      "message": "Workflow was started"
+    }
+  }
+]

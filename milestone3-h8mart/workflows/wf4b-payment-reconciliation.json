@@ -1,0 +1,317 @@
+{
+  "id": "H8PaymentReconcile",
+  "name": "Milestone - Manual Payment Reconciliation",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1a8f2360-cbd8-4e84-b9c3-aeb8027fb10c",
+      "name": "Manual Provider Review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "930d1df6-e2f8-4b24-8c8a-5451430c5cf4",
+      "name": "Choose Reviewed Payment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Verify provider idempotency state before enabling. Mock memory resets on restart.\nreturn [{json:{key:'',provider_state_verified:false}}];"
+      },
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "id": "ca7855bb-c275-4c3f-b8ba-1aace6e8c473",
+      "name": "Claim Original Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.reconcile_claim($1,$2,$3)) AS x(pay boolean,key text,order_id text,kind text,amount numeric,reason text)",
+        "options": {
+          "queryReplacement": "={{ [$json.key,$json.provider_state_verified,$execution.id] }}"
+        }
+      },
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "b6352546-4e0c-40c6-b192-4ea1b3c763a1",
+      "name": "Reviewed and Claimed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f882531-4502-49a8-99b3-91c1666ccf66",
+              "leftValue": "={{ $json.pay === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "id": "90e54330-d1f1-4ed1-860f-708e8c1a5fb4",
+      "name": "Panggil Payment Idempotent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "=http://mock-api:8080/payments/{{ $json.kind === 'voucher' ? 'vouchers' : 'refunds' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({order_id:$json.order_id,amount:Number($json.amount)}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "4b9b3c62-00cf-42d9-9ab8-ad3523cb5e36",
+      "name": "Catat Payment Selesai",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.complete_payment($1,$2)) AS x(order_id text,amount numeric,kind text,payment_ref text,key text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Claim Original Payment\").first().json.key,$json.voucher_id || $json.refund_id] }}"
+        }
+      },
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "23b5f1d8-200b-4594-a991-6d322d01e069",
+      "name": "Notifikasi Pelanggan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'push',title:'H8Mart '+$json.kind,text:'Order '+$json.order_id+': '+$json.kind+' Rp'+$json.amount+' berhasil. Ref '+$json.payment_ref}) }}",
+        "options": {}
+      },
+      "position": [
+        1320,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": false
+    },
+    {
+      "id": "e18b408b-6071-4be6-a386-68138306a8ba",
+      "name": "Dead Letter Payment",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT x.* FROM jsonb_to_record(ops.fail_payment($1,$2)) AS x(business_key text,error_message text)",
+        "options": {
+          "queryReplacement": "={{ [$(\"Claim Original Payment\").first().json.key,$execution.id] }}"
+        }
+      },
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    },
+    {
+      "id": "3e37ae83-eaa3-4fed-ba23-32595ba75524",
+      "name": "Record Customer Notification Failure",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT ops.queue_ops($1,'Customer notification needs review for completed payment. Retry notification only, never repeat payment.')",
+        "options": {
+          "queryReplacement": "={{ [\"payment-notify:\"+$(\"Catat Payment Selesai\").first().json.key] }}"
+        }
+      },
+      "position": [
+        1540,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart ops_writer"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Provider Review": {
+      "main": [
+        [
+          {
+            "node": "Choose Reviewed Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Reviewed Payment": {
+      "main": [
+        [
+          {
+            "node": "Claim Original Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Original Payment": {
+      "main": [
+        [
+          {
+            "node": "Reviewed and Claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewed and Claimed?": {
+      "main": [
+        [
+          {
+            "node": "Panggil Payment Idempotent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Panggil Payment Idempotent": {
+      "main": [
+        [
+          {
+            "node": "Catat Payment Selesai",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dead Letter Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catat Payment Selesai": {
+      "main": [
+        [
+          {
+            "node": "Notifikasi Pelanggan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notifikasi Pelanggan": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Record Customer Notification Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "versionId": "4aa6012e-a501-4c02-8c97-3948f21b911f",
+  "pinData": {}
+}

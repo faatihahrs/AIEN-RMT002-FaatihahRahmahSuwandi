@@ -1,0 +1,28 @@
+{
+  "environment": "VPS",
+  "source": "user terminal ledger and provider count",
+  "outcomes": [
+    {
+      "order_id": "VPS-CLOSE-20261210-APPROVE",
+      "status": "rejected",
+      "amount": 100001,
+      "payment_ref": null
+    },
+    {
+      "order_id": "VPS-CLOSE-20261210-AUTO",
+      "status": "refunded",
+      "amount": 80000,
+      "payment_ref": "RF-00001"
+    },
+    {
+      "order_id": "VPS-CLOSE-20261210-DECLINE",
+      "status": "refunded",
+      "amount": 100001,
+      "payment_ref": "RF-00002"
+    }
+  ],
+  "payment_calls": 3,
+  "native_finance_decisions_verified": true,
+  "private_merchant_chat_before_registration": "correctly refused unregistered account; no merchant data accessed",
+  "console": "Caddy configuration validated and reloaded with Basic Auth; external protection check pending"
+}

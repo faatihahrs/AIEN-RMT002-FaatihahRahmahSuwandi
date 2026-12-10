@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "target_repository": "faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi",
+  "target_folder": "milestone3-h8mart",
+  "isolated_worktree": "used to avoid unrelated existing local modifications",
+  "text_secret_pattern_scan": {
+    "files_scanned": 224,
+    "findings": []
+  },
+  "private_env_or_keys_included": false,
+  "excluded_unreviewed_image": "evidence/wf5/33-local-telegram-alert.png",
+  "publication_status": "prepared; final commit/push still pending",
+  "instructor_dm": "not sent"
+}

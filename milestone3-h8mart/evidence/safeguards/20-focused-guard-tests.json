@@ -1,0 +1,38 @@
+[
+  {
+    "test": "merchant boundary M001",
+    "passed": true
+  },
+  {
+    "test": "merchant boundary m001",
+    "passed": true
+  },
+  {
+    "test": "merchant boundary M003",
+    "passed": true
+  },
+  {
+    "test": "Saya mau pesan sabun 100 dan es krim 10 dong",
+    "passed": true
+  },
+  {
+    "test": "Saya mau beli sabun 2",
+    "passed": true
+  },
+  {
+    "test": "Saya mau beli sabun 1.5",
+    "passed": true
+  },
+  {
+    "test": "Saya mau beli XYZ 2",
+    "passed": true
+  },
+  {
+    "test": "refund_review_required precedence",
+    "passed": true
+  },
+  {
+    "test": "voucher_not_pending precedence",
+    "passed": true
+  }
+]

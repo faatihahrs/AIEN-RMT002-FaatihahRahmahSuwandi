@@ -1,0 +1,168 @@
+{
+  "id": "u45u6fvoRfmuOlYh",
+  "name": "Milestone - WF5 - Reliability & Monitoring",
+  "description": null,
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8ddcf58f-4346-4ec9-9244-b42eb1ca9bb4",
+      "name": "Error Trigger Pusat",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst e = input.execution || {};\nconst err = e.error || input.trigger?.error || {};\nconst message = String(err.message || 'No error description was provided.');\nconst workflow = input.workflow?.name || 'Workflow name not provided';\nconst node = e.lastNodeExecuted || err.node?.name || 'Step name not provided';\nconst sample = workflow === 'Example Workflow' && message === 'Example Error Message';\nconst key = err.business_key || input.business_key || message.match(/(?:order_id|merchant_id|business_key)[=: ]+([A-Za-z0-9_-]+)/)?.[1] || null;\nconst escape = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');\nconst context = {workflow,node,execution_id:sample?'':String(e.id || ''),business_key:sample?null:key,error_message:message,failed_at:$now.toISO(),execution_url:sample?'':String(e.url || ''),is_sample:sample};\nlet text;\nif (sample) {\n text = `🧪 Sample error alert — no real failure\\n\\nThis is n8n's built-in Error Trigger example. It does not identify a real failed workflow, shop or order.\\n\\n🕒 Preview time: ${context.failed_at}\\n\\nℹ️ To verify the alert, trigger a controlled failure in a local source workflow that has WF5 selected as its Error Workflow. A real alert will show that workflow, the failed step and its order or shop ID.\\n\\nNo action is needed for this sample.`;\n} else {\n text = `🚨 A workflow needs attention\\n\\n📋 Workflow: ${escape(workflow)}\\n📍 Step: ${escape(node)}\\n🕒 Alert time: ${context.failed_at}\\n🔎 Affected order or shop: ${key ? escape(key) : 'Not provided — check the source execution.'}\\n\\n⚠️ What happened: ${escape(message)}\\n\\n➡️ Ops: investigate this execution. If payment may have started, check its saved record before retrying. This error alone does not prove that payment failed.`;\n text += context.execution_url ? `\\n\\n🔗 Execution: ${escape(context.execution_url)}` : '\\n\\n🔎 Open n8n Executions to inspect the failed run; no execution link was provided.';\n}\nreturn [{json:{...context,alert_text:text}}];"
+      },
+      "id": "049e63d5-1ca8-4fea-bbee-748365874978",
+      "name": "Susun Pesan Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "-5378984812",
+        "text": "={{ $json.alert_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "313a27a9-29b4-4815-9518-df987a21d5cd",
+      "name": "Kirim Alert Tim Ops",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "d9b30e3e-169a-4be2-ae0f-c8b3c07719b2",
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "WF 5",
+        "height": 290,
+        "width": 1240,
+        "color": "#000000"
+      },
+      "id": "df807314-04db-44db-b4c9-ff0ba186b17a",
+      "name": "Governance WF5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'ops-alerts',title:'🚨 Workflow needs attention',text:$('Susun Pesan Alert').first().json.alert_text}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "6c5135cb-e7bb-46a0-a8a7-8fa10523c8c9",
+      "name": "Kirim Alert Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Mock API Auth"
+        }
+      },
+      "notes": "Optional local Mock Notification API copy after Telegram. Uses the same prepared alert; credentials stay in n8n. No automatic retry because /notify is not idempotent."
+    }
+  ],
+  "connections": {
+    "Error Trigger Pusat": {
+      "main": [
+        [
+          {
+            "node": "Susun Pesan Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Susun Pesan Alert": {
+      "main": [
+        [
+          {
+            "node": "Kirim Alert Tim Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Alert Tim Ops": {
+      "main": [
+        [
+          {
+            "node": "Kirim Alert Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta",
+    "saveManualExecutions": true,
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "5fb7ae5b-2a60-4809-80f6-0b7888f7b7db",
+  "sourceWorkflowId": null,
+  "tags": [
+    {
+      "updatedAt": "2026-12-08T15:40:57.517Z",
+      "createdAt": "2026-12-08T15:40:57.517Z",
+      "id": "H8MartMilestoneTag",
+      "name": "h8mart-milestone"
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

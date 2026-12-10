@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-12-04T15:26:43.683086+07:00",
+  "public_ip": "16.178.166.175",
+  "domain": "h8mart-aien2frs.duckdns.org",
+  "https_checks": {
+    "/healthz": 200,
+    "/mcp/h8mart-merchant-tools": 403
+  },
+  "services_started": true,
+  "data_preserved": true,
+  "local_milestone_wf1_schedule_published": false,
+  "temporary_provider_failure_workflow_unpublished": true
+}

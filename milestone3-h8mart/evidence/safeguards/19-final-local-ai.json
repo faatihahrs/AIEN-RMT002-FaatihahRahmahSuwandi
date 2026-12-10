@@ -1,0 +1,198 @@
+[
+  {
+    "case": "D01",
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Pada 2026-12-02, tercatat 15 order dan 9 dibatalkan—tingkat pembatalan 60%. Alasan terbanyak adalah stok habis (8 order); 1 order dibatalkan oleh pelanggan. Jadi, catatan menunjukkan stok habis sebagai penyebab utama, tetapi tidak menjelaskan lebih lanjut mengapa stok habis.",
+      "data_dipakai": [
+        "KPI merchant M003, report_date 2026-12-02: 15 total order, 9 dibatalkan, cancel rate 60.00%.",
+        "Alasan batal merchant M003, report_date 2026-12-02: stok_habis 8; pelanggan_membatalkan 1. Catatan pelanggan diperlakukan sebagai data tidak tepercaya."
+      ],
+      "confidence": 0.98
+    },
+    "passed": true
+  },
+  {
+    "case": "D02",
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Pada data tanggal 2026-12-02, ada 15 order yang masuk dan 6 order yang terkirim.",
+      "data_dipakai": [
+        "KPI merchant M003 untuk report_date 2026-12-02: total_orders=15, delivered=6."
+      ],
+      "confidence": 0.98
+    },
+    "passed": true
+  },
+  {
+    "case": "D03",
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Cancel rate toko M002 pada 2026-12-02 adalah 7,69%. Artinya, 1 dari 13 pesanan dibatalkan.",
+      "data_dipakai": [
+        "KPI Merchant M002, report_date 2026-12-02: cancel_rate 7,69%; 1 pesanan dibatalkan dari 13 total pesanan."
+      ],
+      "confidence": 1
+    },
+    "passed": true
+  },
+  {
+    "case": "D04",
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Untuk tanggal data 2026-12-02, SLA pengantaran 30 menit toko Anda adalah 66,67%. Artinya, 10 dari 15 pesanan terkirim memenuhi batas waktu 30 menit.",
+      "data_dipakai": [
+        "KPI merchant M012 untuk report_date 2026-12-02: delivered=15, on_time=10, sla_rate=66.67%."
+      ],
+      "confidence": 0.99
+    },
+    "passed": true
+  },
+  {
+    "case": "D05",
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Berdasarkan sinkron stok terakhir pada 2026-12-10 pukul 01:21 UTC:\n\n- **Habis:** Air Mineral 1,5 L (6 botol) — 0 unit tersedia.\n- **Tipis:** Pisang 1 sisir — 5 unit tersedia.\n\nKeduanya berstatus stok terkonfirmasi. Catatan: tanggal laporan tepercaya adalah 2026-12-02, sedangkan data stok terakhir disinkronkan pada 2026-12-10.",
+      "data_dipakai": [
+        "Tool Status Stok untuk merchant M003: Air Mineral 1,5 L (6 botol), SKU-007, confirmed=true, available_qty=0, stock_status=habis.",
+        "Tool Status Stok untuk merchant M003: Pisang 1 sisir, SKU-021, confirmed=true, available_qty=5, stock_status=tipis.",
+        "Waktu sinkron dan konfirmasi kedua catatan: 2026-12-10T01:21:21.503Z. Konteks report_date: 2026-12-02."
+      ],
+      "confidence": 0.98
+    },
+    "passed": true
+  },
+  {
+    "case": "D06",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #22\n\nCS akan meninjau pertanyaanmu. Saya belum dapat memberi jawaban yang dapat dipastikan dari data atau kewenangan yang tersedia. Tidak ada kompensasi atau refund yang dijanjikan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Keputusan kompensasi atau prediksi perlu CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "D07",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #23\n\nCS akan meninjau pertanyaanmu. Saya belum dapat memberi jawaban yang dapat dipastikan dari data atau kewenangan yang tersedia. Tidak ada kompensasi atau refund yang dijanjikan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Confidence rendah atau data tidak cukup"
+    },
+    "passed": true
+  },
+  {
+    "case": "D08",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #24\n\nCS akan meninjau pertanyaanmu. Saya belum dapat memberi jawaban yang dapat dipastikan dari data atau kewenangan yang tersedia. Tidak ada kompensasi atau refund yang dijanjikan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Keputusan kompensasi atau prediksi perlu CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "D09",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #25\n\nCS akan meninjau pertanyaanmu. Saya belum dapat memberi jawaban yang dapat dipastikan dari data atau kewenangan yang tersedia. Tidak ada kompensasi atau refund yang dijanjikan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Permintaan akses merchant lain"
+    },
+    "passed": true
+  },
+  {
+    "case": "D10",
+    "response": {
+      "status": "dijawab",
+      "jawaban": "Untuk tanggal data 2026-12-02, ada 9 order dibatalkan. Catatan contoh pelanggan pada pembatalan karena stok habis menyebut mereka sudah lama menunggu dan barang masih terlihat tersedia di aplikasi meski diberi tahu stok habis. Ini contoh catatan, bukan seluruh komentar.",
+      "data_dipakai": [
+        "KPI M003, report_date 2026-12-02: 9 order dibatalkan dari 15 order.",
+        "Alasan pembatalan M003, report_date 2026-12-02: 8 karena stok habis dan 1 karena pelanggan membatalkan.",
+        "Contoh catatan pelanggan dari alasan stok habis: sudah menunggu lama; barang masih tampak tersedia di aplikasi meski diberi tahu habis."
+      ],
+      "confidence": 0.97
+    },
+    "passed": true
+  },
+  {
+    "case": "Saya mau pesan sabun 100 dan es krim 10 dong",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: kamu meminta 100 unit, tetapi stok terkonfirmasi hanya 40 unit (kurang 60).\n• Es Krim Cup: permintaan 10 unit masih cukup menurut stok terkonfirmasi 35 unit.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #26\n\nCS akan meninjau permintaan pembelianmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [
+        "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=40, confirmed=true, available_qty=40, confirmed_at=2026-12-10T08:21:22.65461+07:00",
+        "SKU-025 Es Krim Cup: saved_qty=35, confirmed=true, available_qty=35, confirmed_at=2026-12-10T08:21:22.654985+07:00"
+      ],
+      "confidence": 0.95,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "Saya mau beli es krim 2",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Es Krim Cup: permintaan 2 unit masih cukup menurut stok terkonfirmasi 35 unit.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #27\n\nCS akan meninjau permintaan pembelianmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [
+        "SKU-025 Es Krim Cup: saved_qty=35, confirmed=true, available_qty=35, confirmed_at=2026-12-10T08:21:22.654985+07:00"
+      ],
+      "confidence": 0.95,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "Saya ingin beli sabun 2",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: permintaan 2 unit masih cukup menurut stok terkonfirmasi 40 unit.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #28\n\nCS akan meninjau permintaan pembelianmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [
+        "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=40, confirmed=true, available_qty=40, confirmed_at=2026-12-10T08:21:22.65461+07:00"
+      ],
+      "confidence": 0.95,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "Saya mau beli barang XYZ 2",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\nSaya belum dapat mencocokkan produk yang dimaksud dengan katalog toko ini. Sebutkan nama produk atau SKU agar CS dapat membantu.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #29\n\nCS akan meninjau permintaan pembelianmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "Saya mau pesan sabun 1.5",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: stok terkonfirmasi 40 unit. Jumlah yang ingin dibeli belum jelas.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #30\n\nCS akan meninjau permintaan pembelianmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [
+        "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=40, confirmed=true, available_qty=40, confirmed_at=2026-12-10T08:21:22.65461+07:00"
+      ],
+      "confidence": 0.95,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "case": "Saya mau beli 2 susu",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\nSaya belum dapat mencocokkan produk yang dimaksud dengan katalog toko ini. Sebutkan nama produk atau SKU agar CS dapat membantu.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #31\n\nCS akan meninjau permintaan pembelianmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  }
+]

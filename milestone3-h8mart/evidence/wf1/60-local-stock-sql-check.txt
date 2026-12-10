@@ -1,0 +1,31 @@
+LOCAL READ-ONLY DATABASE CHECK — 10 December 2026
+Database: existing H8Mart PostgreSQL supporting local n8n.
+No stock writes, payment calls or VPS actions performed for this check.
+
+SQL:
+SELECT count(*) AS stock_rows,
+       count(DISTINCT (merchant_id, product_id)) AS unique_stock_keys
+FROM core.merchant_stock;
+
+ACTUAL RESULT:
+stock_rows | unique_stock_keys
+205        | 205
+
+SQL:
+SELECT run_id, run_at, merchants_ok, merchants_total,
+       rows_synced, new_stockouts, duration_ms
+FROM ops.sync_runs ORDER BY run_id DESC LIMIT 2;
+
+ACTUAL RESULT (latest first):
+run_id | run_at (Asia/Jakarta)             | merchants_ok | merchants_total | rows_synced | new_stockouts | duration_ms
+55     | 2026-12-10 13:22:15.308521+07      | 11           | 12              | 188         | 0             | 7020
+54     | 2026-12-10 10:47:35.65736+07       | 11           | 12              | 188         | 0             | 6052
+
+INTERPRETATION:
+The saved record count equals the distinct merchant/product count: no duplicate
+business keys in the current saved stock. Two existing runs each refreshed 188
+records from 11 shops. M009 is the deliberate permanent failure in the simulator;
+its retained older quantities are not confirmed for new orders.
+
+These are actual terminal query results recorded as text, not a database-client
+screenshot. A Console Sync screenshot is still needed for readable UI evidence.

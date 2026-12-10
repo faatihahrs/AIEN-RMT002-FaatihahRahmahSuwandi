@@ -1,0 +1,226 @@
+{
+  "environment": "VPS",
+  "source": "user supplied read-only audit output",
+  "audited_at": "2026-12-10T17:18:43.786284+07:00",
+  "read_only": true,
+  "kuma_integrity": "ok",
+  "monitor": {
+    "id": 1,
+    "name": "H8Mart Stock Monitoring Sync",
+    "type": "push",
+    "active": 1,
+    "interval_seconds": 1200
+  },
+  "heartbeat_history": [
+    {
+      "status": 0,
+      "count": 6,
+      "first_utc": "2026-12-03 08:34:06.314",
+      "last_utc": "2026-12-10 10:06:09.111"
+    },
+    {
+      "status": 1,
+      "count": 179,
+      "first_utc": "2026-12-03 08:34:26.414",
+      "last_utc": "2026-12-10 09:26:08.104"
+    }
+  ],
+  "recent_heartbeats": [
+    {
+      "status": 0,
+      "time_utc": "2026-12-10 10:06:09.111"
+    },
+    {
+      "status": 0,
+      "time_utc": "2026-12-10 09:46:09.106"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-10 09:26:08.104"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-10 09:25:58.599"
+    },
+    {
+      "status": 0,
+      "time_utc": "2026-12-10 09:20:57.440"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-10 09:00:56.439"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-10 08:45:56.719"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-07 14:00:56.779"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-07 13:45:56.240"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-07 13:30:56.197"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-07 13:15:56.386"
+    },
+    {
+      "status": 1,
+      "time_utc": "2026-12-07 13:00:56.429"
+    }
+  ],
+  "workflow_active": {
+    "YJX2VMM8C7a1DccI": true,
+    "SsoNv1JR9wLSPgyi": true,
+    "3eEMd5zyAwomfk6b": true,
+    "Rs2xxjwZmx1bEnMv": true,
+    "u45u6fvoRfmuOlYh": true,
+    "H8MerchantTelegramChat": true,
+    "H8StockNoticeDelivery": true,
+    "H8FinanceCallbacks": false,
+    "H8VPSCloseoutError": false
+  },
+  "error_workflow_settings": {
+    "YJX2VMM8C7a1DccI": "u45u6fvoRfmuOlYh",
+    "SsoNv1JR9wLSPgyi": "u45u6fvoRfmuOlYh",
+    "3eEMd5zyAwomfk6b": "u45u6fvoRfmuOlYh",
+    "Rs2xxjwZmx1bEnMv": "u45u6fvoRfmuOlYh"
+  },
+  "waiting_executions": [],
+  "saved_usage_records": [
+    {
+      "execution_id": 1348,
+      "record_index": 230,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 596,
+      "completionTokens": 0,
+      "totalTokens": 596,
+      "estimated": true
+    },
+    {
+      "execution_id": 1348,
+      "record_index": 232,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 1052,
+      "completionTokens": 0,
+      "totalTokens": 1052,
+      "estimated": true
+    },
+    {
+      "execution_id": 1355,
+      "record_index": 230,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 599,
+      "completionTokens": 0,
+      "totalTokens": 599,
+      "estimated": true
+    },
+    {
+      "execution_id": 1355,
+      "record_index": 232,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 1062,
+      "completionTokens": 0,
+      "totalTokens": 1062,
+      "estimated": true
+    },
+    {
+      "execution_id": 1376,
+      "record_index": 230,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 595,
+      "completionTokens": 0,
+      "totalTokens": 595,
+      "estimated": true
+    },
+    {
+      "execution_id": 1376,
+      "record_index": 232,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 1055,
+      "completionTokens": 0,
+      "totalTokens": 1055,
+      "estimated": true
+    },
+    {
+      "execution_id": 1380,
+      "record_index": 235,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 595,
+      "completionTokens": 0,
+      "totalTokens": 595,
+      "estimated": true
+    },
+    {
+      "execution_id": 1380,
+      "record_index": 237,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 784,
+      "completionTokens": 0,
+      "totalTokens": 784,
+      "estimated": true
+    },
+    {
+      "execution_id": 1389,
+      "record_index": 244,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 606,
+      "completionTokens": 0,
+      "totalTokens": 606,
+      "estimated": true
+    },
+    {
+      "execution_id": 1389,
+      "record_index": 246,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 2426,
+      "completionTokens": 0,
+      "totalTokens": 2426,
+      "estimated": true
+    },
+    {
+      "execution_id": 1396,
+      "record_index": 259,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 604,
+      "completionTokens": 0,
+      "totalTokens": 604,
+      "estimated": true
+    },
+    {
+      "execution_id": 1396,
+      "record_index": 261,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 2722,
+      "completionTokens": 0,
+      "totalTokens": 2722,
+      "estimated": true
+    },
+    {
+      "execution_id": 1401,
+      "record_index": 200,
+      "source_field": "tokenUsageEstimate",
+      "promptTokens": 596,
+      "completionTokens": 0,
+      "totalTokens": 596,
+      "estimated": true
+    }
+  ],
+  "usage_limit": "Only estimated prompt records found. completionTokens=0 is missing completion measurement, not proof of zero generated tokens. No complete provider billing or measured cost claimed.",
+  "services_reported": [
+    "Caddy 2.11.7-alpine up",
+    "Mock API node:24-alpine up",
+    "n8n 2.44.7 up",
+    "PostgreSQL 16.15-alpine healthy",
+    "PostgREST v16.6 up",
+    "runners 2.44.7 up",
+    "Kuma 2.5.8 healthy"
+  ],
+  "current_monitor_interpretation": "Active push monitor correctly shows Down when schedule is intentionally disabled. Latest successful stock push 16:26:08 WIB; first following Down 16:46:09 WIB, approximately 20-minute interval. Not an ongoing scheduled-sync health claim."
+}

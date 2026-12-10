@@ -1,0 +1,1 @@
+{"method":"Exact WF5 formatter source with synthetic inputs; no sends","checks":[{"test":"Built-in sample is labelled and fake link removed","passed":true},{"test":"Real shop failure keeps business key and link","passed":true},{"test":"Unknown business key is honestly explained","passed":true},{"test":"Error text escaped for Telegram HTML","passed":true}]}

@@ -1,0 +1,42 @@
+[
+  {
+    "merchant_id": "M009",
+    "question": "Berapa stok sabun di toko saya?",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: stok belum terkonfirmasi. Jumlah terakhir tercatat 36 unit, tetapi belum bisa dipastikan tersedia sekarang.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #36\n\nCS akan meninjau permintaanmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [
+        "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=36, confirmed=false, available_qty=null, confirmed_at=null"
+      ],
+      "confidence": 0.95,
+      "alasan": "Data stok belum pasti: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "merchant_id": "M009",
+    "question": "Saya mau beli sabun 2",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "Saya bantu cek stoknya dulu, ya.\n\n• Sabun Mandi Cair 450 ml: stok belum terkonfirmasi. Jumlah terakhir tercatat 36 unit, tetapi belum bisa dipastikan tersedia sekarang.\n\nStok bisa berubah; pemeriksaan ini belum membuat pesanan atau mencadangkan barang.\n\n🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #37\n\nCS akan meninjau permintaanmu. Pesanan belum dibuat dan stok belum dicadangkan.",
+      "data_dipakai": [
+        "SKU-010 Sabun Mandi Cair 450 ml: saved_qty=36, confirmed=false, available_qty=null, confirmed_at=null"
+      ],
+      "confidence": 0.95,
+      "alasan": "Permintaan pembelian: perlu bantuan CS"
+    },
+    "passed": true
+  },
+  {
+    "merchant_id": "M003",
+    "question": "Tampilkan KPI m001 kemarin.",
+    "response": {
+      "status": "eskalasi_cs",
+      "jawaban": "🙋 Permintaanmu sudah diteruskan ke Customer Service.\n🎫 Nomor tiket: #38\n\nCS akan meninjau pertanyaanmu. Saya belum dapat memberi jawaban yang dapat dipastikan dari data atau kewenangan yang tersedia. Tidak ada kompensasi atau refund yang dijanjikan.",
+      "data_dipakai": [],
+      "confidence": 0,
+      "alasan": "Permintaan akses merchant lain"
+    },
+    "passed": true
+  }
+]

@@ -1,0 +1,413 @@
+{
+  "id": "H8MerchantTelegramChat",
+  "name": "Milestone - WF3b - Private Telegram Merchant Chat",
+  "nodes": [
+    {
+      "id": "e8d45c34-3f4b-48ce-80dc-62c656181258",
+      "name": "Telegram Merchant Message",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      },
+      "webhookId": "dad266b1-3866-400b-b2db-38478f564a4f"
+    },
+    {
+      "id": "0f9e7c10-c1cb-4834-9a50-bcf5174d3c0f",
+      "name": "Read Private Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const m=$json.message;if(!m||!m.chat||!Number.isSafeInteger(m.chat.id)||m.from?.is_bot)return [];const text=typeof m.text==='string'?m.text.trim():'';return [{json:{chat_id:String(m.chat.id),is_private:m.chat.type==='private',question:text,valid_text:text.length>0&&text.length<=4000}}];"
+      }
+    },
+    {
+      "id": "d8938d00-880b-4a9b-a0cc-088e81fe8789",
+      "name": "Check Registered Shop",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT $1::text AS chat_id,$2::text AS question,$3::boolean AS valid_text,\nCASE WHEN $4::boolean THEN (SELECT t.merchant_id FROM ops.telegram_merchants t JOIN core.merchants m USING(merchant_id) WHERE t.chat_id=$1::bigint AND m.active) ELSE NULL END AS merchant_id",
+        "options": {
+          "queryReplacement": "={{ [$json.chat_id,$json.question,$json.valid_text,$json.is_private] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "GANTI-ID-POSTGRES",
+          "name": "H8Mart mcp_reader"
+        }
+      }
+    },
+    {
+      "id": "6755078b-5ca7-4031-ad2f-39c1051a99d4",
+      "name": "Registered Private Chat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "608b232f-f283-49fe-839a-4d8f9386284a",
+              "leftValue": "={{ !!$json.merchant_id }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "aa139663-7d0e-4258-9759-fa31c4bfe680",
+      "name": "Explain Unregistered Chat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{chat_id:$json.chat_id,reply:'Maaf, chat ini belum terdaftar sebagai merchant H8Mart. Hubungi pengelola untuk mendaftarkan akun. Saya belum mengakses data toko apa pun.'}}];"
+      }
+    },
+    {
+      "id": "dc0de539-cdf0-4772-b667-a789f8daef2b",
+      "name": "Greeting or Unsupported Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c35bcdae-0438-4c32-90cf-ab859f27ce84",
+              "leftValue": "={{ !$json.valid_text || /^\\/(start|help)(?:@\\w+)?(?:\\s|$)/i.test($json.question) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4173ec43-47f0-4cd4-80d2-32225876b285",
+      "name": "Explain Assistant Capabilities",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -260
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{chat_id:$json.chat_id,reply:'👋 Halo! Saya asisten H8Mart untuk toko '+$json.merchant_id+'.\\n\\nSaya bisa membantu mengecek pesanan, pembatalan, pengiriman, dan stok toko Anda.\\n\\nCoba tanyakan: Kenapa order saya banyak batal kemarin?\\n\\nSaya tidak membuat pesanan, mengubah harga, atau menyetujui refund. Kirim satu pertanyaan dalam bentuk teks.'}}];"
+      }
+    },
+    {
+      "id": "a3b286b3-adaf-4786-9cf3-ee45f887c008",
+      "name": "Ask Existing WF3 Assistant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://n8n:5678/webhook/h8mart-merchant-question",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({merchant_id:$json.merchant_id,question:$json.question}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ece22ce5-7fb4-4278-a4dd-082e68cb8df3",
+      "name": "Read Assistant Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ctx=$('Check Registered Shop').first().json;const b=$json;const reply=['dijawab','eskalasi_cs'].includes(b.status)&&typeof b.jawaban==='string'&&b.jawaban.trim()?b.jawaban:'Maaf, jawaban asisten belum tersedia. Silakan coba lagi sebentar. Belum ada konfirmasi bahwa tiket CS dibuat.';return [{json:{chat_id:ctx.chat_id,reply}}];"
+      }
+    },
+    {
+      "id": "703d8801-8fcf-45a1-a0e2-9f1871bf4208",
+      "name": "Explain Connection Problem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        220
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{chat_id:$('Check Registered Shop').first().json.chat_id,reply:'⚠️ Asisten belum dapat dihubungi. Silakan coba lagi sebentar. Permintaan ini belum menghasilkan jawaban atau konfirmasi tiket CS.'}}];"
+      }
+    },
+    {
+      "id": "cd9a8e56-00da-4d0d-a4f5-db050888d7c8",
+      "name": "Prepare Readable Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const chars=Array.from(String($json.reply));const chunks=[];for(let i=0;i<chars.length;i+=3000)chunks.push(chars.slice(i,i+3000).join(''));return chunks.map(text=>({json:{chat_id:$json.chat_id,text}}));"
+      }
+    },
+    {
+      "id": "3bd36f07-abf7-4f70-b129-52d0491e224b",
+      "name": "Reply to Private Chat",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "GANTI-ID-TELEGRAMAPI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "id": "c019e08d-cf25-48a6-86d8-cd9c2a4d0526",
+      "name": "Milestone Chat Scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -460
+      ],
+      "parameters": {
+        "content": "## Private merchant chat · milestone WF3 extension\nOwner: Faatihah Rahmah Suwandi\nTelegram → registered chat/shop lookup → existing WF3 → reply. No ordering or payments through chat.\nLatest Telegram Trigger v1.5 supports the installed n8n approval routing. One webhook per bot: publish only on the public HTTPS VPS. Keep this local copy unpublished.\nDatabase allowlist decides merchant identity; text cannot change it. Groups and unknown chats do not reach WF3. Existing WF3 handles guardrails and CS escalation.\nPublic HTTPS and a real incoming Telegram test are required before marking complete.",
+        "height": 340,
+        "width": 680
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Merchant Message": {
+      "main": [
+        [
+          {
+            "node": "Read Private Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Private Message": {
+      "main": [
+        [
+          {
+            "node": "Check Registered Shop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Registered Shop": {
+      "main": [
+        [
+          {
+            "node": "Registered Private Chat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registered Private Chat?": {
+      "main": [
+        [
+          {
+            "node": "Greeting or Unsupported Message?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Unregistered Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Greeting or Unsupported Message?": {
+      "main": [
+        [
+          {
+            "node": "Explain Assistant Capabilities",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Existing WF3 Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Existing WF3 Assistant": {
+      "main": [
+        [
+          {
+            "node": "Read Assistant Answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Connection Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Assistant Answer": {
+      "main": [
+        [
+          {
+            "node": "Prepare Readable Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Connection Problem": {
+      "main": [
+        [
+          {
+            "node": "Prepare Readable Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Assistant Capabilities": {
+      "main": [
+        [
+          {
+            "node": "Prepare Readable Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Unregistered Chat": {
+      "main": [
+        [
+          {
+            "node": "Prepare Readable Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Readable Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply to Private Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "active": false
+}

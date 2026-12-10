@@ -1,0 +1,130 @@
+{
+  "id": "H8LocalErrorVerification",
+  "name": "LOCAL TEST ONLY - Zero stock central error",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "u45u6fvoRfmuOlYh"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "h8-local-empty-stock-verification",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "d49f1e67-9c0d-419c-84e1-b7b6709bc263",
+      "name": "Local Empty Stock Test",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7f98abcb-82ab-452f-8030-3ee570a2baba",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI-ID-HTTPHEADERAUTH",
+          "name": "H8Mart Webhook Auth"
+        }
+      }
+    },
+    {
+      "id": "51534bb6-aa8f-47ed-9c8d-710fd3f03c50",
+      "name": "Script Empty Aggregate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{rows_synced:0}}];"
+      }
+    },
+    {
+      "id": "105da1e0-bf3b-46d8-945e-cef9ba9935b0",
+      "name": "Usable Stock Received?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b07ef6af-7ef1-4c31-9540-1d3fb12e546e",
+              "leftValue": "={{ Number($json.rows_synced)>0 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        2470,
+        700
+      ]
+    },
+    {
+      "id": "533c1058-c7a6-4d79-a999-e217f85240b8",
+      "name": "Reject Empty Stock Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "throw new Error('merchant_id=ALL; Stock sync produced zero usable records; no success heartbeat');"
+      },
+      "position": [
+        2700,
+        850
+      ]
+    }
+  ],
+  "connections": {
+    "Local Empty Stock Test": {
+      "main": [
+        [
+          {
+            "node": "Script Empty Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Empty Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Usable Stock Received?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usable Stock Received?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Reject Empty Stock Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "versionId": "4221d7a2-e313-4e48-890d-28a4412b3ef3"
+}

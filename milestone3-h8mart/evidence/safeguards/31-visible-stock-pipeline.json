@@ -1,0 +1,24 @@
+{
+  "environment": "local only",
+  "method": "Full WF1 stock branch clone using the same nodes, real stock API/database/summary/delivery/heartbeat; authenticated temporary entry only",
+  "execution": {
+    "id": 680,
+    "status": "success"
+  },
+  "merchants_ok": 11,
+  "merchants_total": 12,
+  "rows_synced": 188,
+  "new_stockouts": 0,
+  "failures": [
+    "M009"
+  ],
+  "saved_stock_rows": 205,
+  "unique_stock_keys": 205,
+  "passed": true,
+  "cleanup": {
+    "temporary_endpoints_unpublished": true,
+    "main_wf1_published": true,
+    "all_three_schedules_disabled": true,
+    "validation_save_query_unchanged": true
+  }
+}

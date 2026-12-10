@@ -1,0 +1,36 @@
+{
+  "source": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-2/index.csv",
+  "checked_date": "2026-12-04",
+  "prices": [
+    {
+      "SKU": "QR74UAP3E9WUYT9B",
+      "Instance Type": "",
+      "Operating System": "",
+      "Tenancy": "",
+      "TermType": "OnDemand",
+      "Unit": "GB-Mo",
+      "PricePerUnit": "0.0960000000",
+      "Currency": "USD",
+      "UsageType": null,
+      "usageType": "APS2-EBS:VolumeUsage.gp3",
+      "Usage Type": null,
+      "Volume Type": "General Purpose",
+      "Location": "Asia Pacific (Sydney)"
+    },
+    {
+      "SKU": "ZJF5Q3KWKS8VD3X2",
+      "Instance Type": "t3.small",
+      "Operating System": "Linux",
+      "Tenancy": "Shared",
+      "TermType": "OnDemand",
+      "Unit": "Hrs",
+      "PricePerUnit": "0.0264000000",
+      "Currency": "USD",
+      "UsageType": null,
+      "usageType": "APS2-BoxUsage:t3.small",
+      "Usage Type": null,
+      "Volume Type": "",
+      "Location": "Asia Pacific (Sydney)"
+    }
+  ]
+}

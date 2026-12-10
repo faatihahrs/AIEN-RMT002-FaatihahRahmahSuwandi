@@ -1,0 +1,18 @@
+{
+  "test": "Final updated WF1 executed from its actual editor; successful UI notification observed",
+  "executions": [
+    {
+      "id": 416,
+      "status": "success",
+      "workflowId": "H8StockNoticeDelivery",
+      "mode": "integrated"
+    },
+    {
+      "id": 415,
+      "status": "success",
+      "workflowId": "YJX2VMM8C7a1DccI",
+      "mode": "manual"
+    }
+  ],
+  "stockout_catalogue_enrichment_in_final_version": true
+}

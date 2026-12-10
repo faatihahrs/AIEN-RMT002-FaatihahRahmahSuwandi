@@ -1,0 +1,12 @@
+{
+  "order_id": "LOCAL-FINANCE-CLEAR-f1c328",
+  "amount": 100001,
+  "http_code": 202,
+  "status": "pending_approval",
+  "format": "HTML text links: Approve refund / Decline refund; raw resume URLs hidden",
+  "actual_approval_decision_tested": false,
+  "execution_id": "587",
+  "execution_status": "waiting",
+  "telegram_send_completed": true,
+  "telegram_visual_rendering_verified": false
+}

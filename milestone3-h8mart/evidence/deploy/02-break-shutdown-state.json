@@ -1,0 +1,15 @@
+{
+  "requested_at": "2026-12-03T22:54:32.750720+07:00",
+  "user_requested_break": true,
+  "laptop_running_containers": 0,
+  "vps_containers_stopped": true,
+  "vps_shutdown_command_exit_code": 0,
+  "vps_ssh_after_shutdown": "connection closed",
+  "ec2_instance_id": "i-03d61f2736d5d139a",
+  "region": "ap-southeast-2",
+  "domain": "h8mart-aien2frs.duckdns.org",
+  "last_public_ip": "3.27.25.53",
+  "volumes_deleted": false,
+  "resume_only_when_user_requests": true,
+  "resume_note": "Start EC2 from console, get current public IPv4 and update DuckDNS if it changed, start Docker containers on requested hosts. Local milestone WF1 remains unpublished to avoid duplicate schedules."
+}

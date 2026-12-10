@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-04",
+  "postgres_restored_temporary_database": true,
+  "restored_counts": {
+    "core.orders": 12541,
+    "core.merchant_stock": 205
+  },
+  "temporary_restore_database_removed": true,
+  "sqlite_snapshot_integrity": {
+    "kuma.sqlite": "ok",
+    "n8n.sqlite": "ok"
+  },
+  "off_server_private_backup_created": true,
+  "secrets_and_database_backups_in_repo": false,
+  "full_new_host_restore_tested": false
+}
