@@ -1,0 +1,12 @@
+{
+  "repository": "faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi",
+  "folder": "milestone3-h8mart",
+  "branch": "main",
+  "verified_snapshot_commit": "ae8edeea5064f2db1d99d13b07c0789fc654ef6e",
+  "verification": "GitHub connector read of refs/heads/main matched successful Git push",
+  "public_url": "https://github.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/tree/main/milestone3-h8mart",
+  "contents": "workflow exports, local and VPS guides, required milestone docs, current evidence, monitoring audit and honest usage limitations",
+  "private_credentials_published": false,
+  "instructor_dm_sent": false,
+  "note": "This receipt records an already verified snapshot; the receipt itself may be included by a later documentation-only commit."
+}
