@@ -12,8 +12,8 @@ Updated 10 December 2026. Public target: `faatihahrs/AIEN-RMT002-FaatihahRahmahS
 
 ## Before the final handoff
 
-- Review current monitoring/usage audit; do not substitute estimated tokens for complete billing.
-- Confirm the latest folder and evidence are pushed to public `main`. A prepared folder alone is not a push.
+- Current monitoring/usage audit reviewed: Up/Down history recorded; only prompt estimates available, not complete billing.
+- Initial reviewed folder is pushed to public `main` (7e1ddc7); final audit additions are being committed. Verify the final remote head at handoff.
 - Send the repository link and the completed private assessor message to the instructor yourself; no instructor DM has been sent by the assistant.
 - Fill the webhook token only in the private DM, never this repository. Do not give the instructor a database, n8n editor or server password for the limited smoke test.
 - Keep EC2 running until marking is complete.

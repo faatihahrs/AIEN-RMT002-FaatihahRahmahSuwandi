@@ -18,3 +18,5 @@ Repository: https://github.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/tree
 Stock sync has run on the VPS. Repeating schedules are disabled for marking; required Production webhooks remain published. The VPS will remain running until marking is complete.
 
 This file is a template, not proof that the DM or final push has been sent. Never paste a masked n8n `__n8n_BLANK_VALUE...` placeholder as the token.
+
+The helper `docs/deployment/prepare-private-assessor-message.py` can fill this template privately on the VPS from the existing Header Auth credential. It does not change credentials or send a DM, and its private output must never be added to Git.

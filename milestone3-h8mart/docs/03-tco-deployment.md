@@ -57,9 +57,9 @@ Tidak ada langganan Cloud atau pembelian hardware yang dilakukan; tabel adalah p
 
 The intended target remains one self-hosted EC2 instance. Back up and inspect the old deployment before importing the local version. Apply migrations 01–06, select private credentials, verify internal service names, and preserve the n8n encryption key. Do not reset seeds or payment history.
 
-Real Telegram chat and native Finance buttons need public HTTPS and one receiver for the bot. The older Finance receiver and the prepared merchant adapter must be integrated before enabling both functions. Local signed Wait links do not verify the Telegram sender independently.
+Real Telegram chat and native Finance buttons need public HTTPS and one receiver for the bot. The deployed merchant receiver now cooperatively handles native Finance callbacks; the older Finance receiver is unpublished. Local signed Wait links do not verify the Telegram sender independently.
 
-Current public HTTPS, full-host restore, final screenshots and assessor access are still pending. Historical backup checks are limited evidence, and an automatic daily backup job is not claimed as installed. Prices, exchange rates and legal references above retain their historical date; they do not certify current costs or suitability for real personal data.
+Current public HTTPS and real Telegram functions passed. Full-host restore, final screenshot completeness and assessor handoff remain separately tracked. Historical backup checks are limited evidence, and an automatic daily backup job is not claimed as installed. Prices, exchange rates and legal references above retain their historical date; they do not certify current costs or suitability for real personal data.
 
 ## Final monitoring and usage audit — 10 December 2026
 

@@ -15,3 +15,7 @@ Twelve captures are in the [VPS screenshot gallery](VPS-SCREENSHOT-GALLERY.md), 
 ## Final review items
 
 Verify repository/submission completeness, actual LLM usage evidence where available, monitoring proof and assessor access. Keep private passwords, bot/webhook tokens, full private exports, backups and unrelated conversations out of the public repository. No assessor message has been sent. Do not shut down the VPS while it is needed for marking.
+
+## Submission and final audit
+
+The public destination is `faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/milestone3-h8mart`; reviewed files are pushed to main. Current read-only audit confirms published required workflows, WF1–WF4 Error Workflow links, no waiting executions, healthy containers and actual Kuma Up/Down records. Its latest Down is expected after intentional schedule freeze. The audit figure is explicitly derived, not a dashboard screenshot. Only prompt token estimates are available; completion/billing evidence remains a documented limitation. Instructor DM remains the participant final action. Remaining ideal rubric captures/full billing are not falsely marked complete.
