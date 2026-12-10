@@ -1,0 +1,791 @@
+[
+  {
+    "slide": 2,
+    "title": "Masalah bisnis H8Mart",
+    "type": "text",
+    "body": "Stok gagal atau terlambat membuat keputusan order berisiko.\nKompensasi manual dan refund berulang menambah kerja Finance.\nCS menarik data merchant secara manual.\nProses yang berhenti memerlukan sinyal ke Ops.",
+    "speaker_notes": "Jelaskan bahwa H8Mart adalah kasus fiktif. Masalah bersumber dari README kasus, bukan wawancara baru. https://github.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/tree/main/milestone3-h8mart/README.md#1-skenario"
+  },
+  {
+    "slide": 3,
+    "title": "BRD dan batas produk",
+    "type": "table",
+    "body": [
+      [
+        "Kebutuhan",
+        "Perilaku produk"
+      ],
+      [
+        "Ops",
+        "Sync berkala, digest, error dan silent-failure alert"
+      ],
+      [
+        "Pelanggan",
+        "Hasil order 200 / 409 / 503 / 422"
+      ],
+      [
+        "Merchant",
+        "Jawaban own-shop dari data MCP"
+      ],
+      [
+        "Finance dan CS",
+        "Approval refund besar dan follow-up manusia"
+      ]
+    ],
+    "speaker_notes": "Sumber docs/01-brd-process-map.md dan docs/12-prd-milestone.md. Scope di luar produk: uang nyata, reservation/decrement, HA. Jangan menjanjikan hal tersebut."
+  },
+  {
+    "slide": 4,
+    "title": "As-is: operasi manual dari skenario",
+    "type": "diagram",
+    "body": {
+      "title": "As-is: operasi manual dari skenario",
+      "nodes": [
+        {
+          "id": "s",
+          "label": "S0–S1\nOps menyalin stok",
+          "x": 60,
+          "y": 195,
+          "w": 290,
+          "human": true
+        },
+        {
+          "id": "sd",
+          "label": "S2\nValid?",
+          "kind": "decision",
+          "x": 405,
+          "y": 178,
+          "w": 240,
+          "h": 120,
+          "human": true
+        },
+        {
+          "id": "se",
+          "label": "S3 / O3\nCatat stok dan hasil order",
+          "x": 850,
+          "y": 195,
+          "w": 350,
+          "human": true
+        },
+        {
+          "id": "f",
+          "label": "F0–F1\nCek order dan nominal",
+          "x": 60,
+          "y": 365,
+          "w": 290,
+          "human": true
+        },
+        {
+          "id": "fd",
+          "label": "F2\nRefund besar?",
+          "kind": "decision",
+          "x": 405,
+          "y": 348,
+          "w": 240,
+          "h": 120,
+          "human": true
+        },
+        {
+          "id": "fe",
+          "label": "F3–F5\nFinance review dan bayar",
+          "x": 850,
+          "y": 365,
+          "w": 350,
+          "human": true
+        },
+        {
+          "id": "a",
+          "label": "A0–A1\nCS menarik data toko",
+          "x": 60,
+          "y": 535,
+          "w": 290,
+          "human": true
+        },
+        {
+          "id": "ad",
+          "label": "A3\nData cukup?",
+          "kind": "decision",
+          "x": 405,
+          "y": 518,
+          "w": 240,
+          "h": 120,
+          "human": true
+        },
+        {
+          "id": "ae",
+          "label": "A2 / A4–A5\nCS jawab atau tindak lanjut",
+          "x": 850,
+          "y": 535,
+          "w": 350,
+          "human": true
+        }
+      ],
+      "edges": [
+        [
+          "s",
+          "sd"
+        ],
+        [
+          "sd",
+          "se",
+          "Ya",
+          "right",
+          "left",
+          675,
+          200
+        ],
+        [
+          "sd",
+          "s",
+          "Tidak: cek ulang",
+          "bottom",
+          "bottom",
+          250,
+          290,
+          220
+        ],
+        [
+          "f",
+          "fd"
+        ],
+        [
+          "fd",
+          "fe",
+          "Ya: review",
+          "right",
+          "left",
+          690,
+          365
+        ],
+        [
+          "fd",
+          "fe",
+          "Tidak: jalur rutin",
+          "bottom",
+          "bottom",
+          670,
+          470,
+          220
+        ],
+        [
+          "a",
+          "ad"
+        ],
+        [
+          "ad",
+          "ae",
+          "Ya: jawab",
+          "right",
+          "left",
+          690,
+          535
+        ],
+        [
+          "ad",
+          "ae",
+          "Tidak: follow-up",
+          "bottom",
+          "bottom",
+          660,
+          645,
+          220
+        ]
+      ]
+    },
+    "speaker_notes": "Baseline direkonstruksi dari skenario, belum divalidasi wawancara. Semua kotak oranye menunjukkan pekerjaan manusia. Ya/Tidak adalah cabang keputusan. Detail lengkap kode dan langkah ada di BRD. https://github.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/tree/main/milestone3-h8mart/docs/01-brd-process-map.md"
+  },
+  {
+    "slide": 5,
+    "title": "To-be: stock sync dan order intake",
+    "type": "diagram",
+    "body": {
+      "title": "To-be: stock sync dan order intake",
+      "nodes": [
+        {
+          "id": "s0",
+          "label": "S0–S1\nSchedule + Stock API",
+          "x": 64,
+          "y": 178,
+          "w": 265
+        },
+        {
+          "id": "s2",
+          "label": "S2\nLaporan valid?",
+          "kind": "decision",
+          "x": 415,
+          "y": 160,
+          "w": 260,
+          "h": 125
+        },
+        {
+          "id": "s3",
+          "label": "S3\nSave + Merge katalog",
+          "x": 840,
+          "y": 178,
+          "w": 335
+        },
+        {
+          "id": "ex",
+          "label": "E1\nKeep old stock, block, alert",
+          "x": 415,
+          "y": 350,
+          "w": 315,
+          "human": true
+        },
+        {
+          "id": "o0",
+          "label": "O0–O1\nWebhook dan validasi",
+          "x": 64,
+          "y": 530,
+          "w": 265
+        },
+        {
+          "id": "o2",
+          "label": "O2\nConfirmed dan cukup?",
+          "kind": "decision",
+          "x": 415,
+          "y": 510,
+          "w": 300,
+          "h": 130
+        },
+        {
+          "id": "o3",
+          "label": "O3\n200 accepted / saved replay",
+          "x": 865,
+          "y": 490,
+          "w": 310,
+          "h": 90
+        },
+        {
+          "id": "oerr",
+          "label": "O3\n409 kurang\n503 unconfirmed",
+          "x": 865,
+          "y": 610,
+          "w": 310,
+          "h": 85
+        }
+      ],
+      "edges": [
+        [
+          "s0",
+          "s2"
+        ],
+        [
+          "s2",
+          "s3",
+          "Ya",
+          "right",
+          "left",
+          750,
+          190
+        ],
+        [
+          "s2",
+          "ex",
+          "Tidak / 3 gagal",
+          "bottom",
+          "top",
+          565,
+          305,
+          200
+        ],
+        [
+          "o0",
+          "o2"
+        ],
+        [
+          "o2",
+          "o3",
+          "Ya",
+          "right",
+          "left",
+          770,
+          510
+        ],
+        [
+          "o2",
+          "oerr",
+          "Tidak",
+          "bottom",
+          "left",
+          760,
+          642
+        ]
+      ]
+    },
+    "speaker_notes": "S2 menyimpan per-shop secara atomik. Merge S3 dipakai untuk mapping katalog/report, bukan mengklaim seluruh save baru terjadi setelah Merge. Order menggunakan SQL atomic dan response Switch. Tidak ada reservasi atau decrement stok. Evidence stock 321/322 dan order tests. https://github.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/tree/main/milestone3-h8mart/docs/12-prd-milestone.md"
+  },
+  {
+    "slide": 6,
+    "title": "To-be: kompensasi dan Finance",
+    "type": "diagram",
+    "body": {
+      "title": "To-be: kompensasi dan Finance",
+      "nodes": [
+        {
+          "id": "f0",
+          "label": "F0–F1\nEvent, policy, stored amount",
+          "x": 64,
+          "y": 175,
+          "w": 290
+        },
+        {
+          "id": "f2",
+          "label": "F2\nRefund besar?",
+          "kind": "decision",
+          "x": 465,
+          "y": 155,
+          "w": 310,
+          "h": 130
+        },
+        {
+          "id": "f3",
+          "label": "F3\nFinance Approve / Decline",
+          "x": 900,
+          "y": 175,
+          "w": 300,
+          "human": true
+        },
+        {
+          "id": "f4",
+          "label": "F4\nRecheck dan claim sekali",
+          "x": 465,
+          "y": 390,
+          "w": 310
+        },
+        {
+          "id": "pay",
+          "label": "F4\nMock Payment + stable key",
+          "x": 64,
+          "y": 390,
+          "w": 290
+        },
+        {
+          "id": "f5",
+          "label": "F5\nSimpan reference dan notif",
+          "x": 64,
+          "y": 555,
+          "w": 310
+        },
+        {
+          "id": "reject",
+          "label": "F5\nRejected, tanpa payment",
+          "x": 900,
+          "y": 390,
+          "w": 300,
+          "human": true
+        },
+        {
+          "id": "err",
+          "label": "E1\nOutcome tidak pasti: review",
+          "x": 465,
+          "y": 555,
+          "w": 310,
+          "human": true
+        }
+      ],
+      "edges": [
+        [
+          "f0",
+          "f2"
+        ],
+        [
+          "f2",
+          "f3",
+          "Ya",
+          "right",
+          "left",
+          815,
+          190
+        ],
+        [
+          "f2",
+          "f4",
+          "Tidak",
+          "bottom",
+          "top",
+          630,
+          315
+        ],
+        [
+          "f3",
+          "f4",
+          "Approve",
+          "bottom",
+          "right",
+          770,
+          325
+        ],
+        [
+          "f3",
+          "reject",
+          "Decline",
+          "bottom",
+          "top",
+          1060,
+          310
+        ],
+        [
+          "f4",
+          "pay",
+          "",
+          "left",
+          "right"
+        ],
+        [
+          "pay",
+          "f5",
+          "",
+          "bottom",
+          "top"
+        ],
+        [
+          "pay",
+          "err",
+          "Jika outcome belum pasti",
+          "right",
+          "left",
+          390,
+          500,
+          330
+        ]
+      ]
+    },
+    "speaker_notes": "Operator threshold adalah >100000, sehingga tepat100000 masih auto jika eligible. Refund harus failed dan captured. F3 tetap manusia. Klik Finance bukan bukti payment sukses sampai ledger/reference selesai. On uncertain result Ops harus review sebelum retry. Sumber docs/wf4-policy.md, workflows/vps/wf4-compensation-refund.json."
+  },
+  {
+    "slide": 7,
+    "title": "To-be: asisten merchant dan CS",
+    "type": "diagram",
+    "body": {
+      "title": "To-be: asisten merchant dan CS",
+      "nodes": [
+        {
+          "id": "a0",
+          "label": "A0\nPrivate bot / auth webhook",
+          "x": 64,
+          "y": 180,
+          "w": 300
+        },
+        {
+          "id": "a1",
+          "label": "A1\nOwn-shop MCP read-only",
+          "x": 465,
+          "y": 180,
+          "w": 310
+        },
+        {
+          "id": "a2",
+          "label": "A2\nAI + structured parser",
+          "x": 900,
+          "y": 180,
+          "w": 300,
+          "ai": true
+        },
+        {
+          "id": "a3",
+          "label": "A3\nPerlu eskalasi?",
+          "kind": "decision",
+          "x": 900,
+          "y": 375,
+          "w": 300,
+          "h": 130
+        },
+        {
+          "id": "a5",
+          "label": "A5\nJawaban dari fakta toko",
+          "x": 465,
+          "y": 395,
+          "w": 310
+        },
+        {
+          "id": "a4",
+          "label": "A4\nTicket dan human CS",
+          "x": 900,
+          "y": 580,
+          "w": 300,
+          "human": true
+        },
+        {
+          "id": "scope",
+          "label": "Akses toko lain ditolak\nPembelian selalu ke CS",
+          "x": 64,
+          "y": 395,
+          "w": 300,
+          "human": true
+        }
+      ],
+      "edges": [
+        [
+          "a0",
+          "a1"
+        ],
+        [
+          "a1",
+          "a2"
+        ],
+        [
+          "a2",
+          "a3",
+          "",
+          "bottom",
+          "top"
+        ],
+        [
+          "a3",
+          "a5",
+          "Tidak",
+          "left",
+          "right",
+          790,
+          405
+        ],
+        [
+          "a3",
+          "a4",
+          "Ya",
+          "bottom",
+          "top",
+          1060,
+          525
+        ]
+      ]
+    },
+    "speaker_notes": "Konteks merchant berasal dari mapping private chat yang terdaftar. AI memanggil tool read-only untuk merchant itu. Pertanyaan toko lain tidak diberikan datanya. Purchase selalu tiket CS. Sumber actual VPS chat dan docs/12-prd-milestone.md."
+  },
+  {
+    "slide": 8,
+    "title": "Translasi proses ke n8n",
+    "type": "table",
+    "body": [
+      [
+        "Kode",
+        "Node / workflow",
+        "Alasan"
+      ],
+      [
+        "S1–S3",
+        "HTTP, Code, SQL, Merge",
+        "API failure terisolasi per toko"
+      ],
+      [
+        "O1–O3",
+        "SQL + Switch + Response",
+        "Keputusan dan replay konsisten"
+      ],
+      [
+        "F2–F4",
+        "If, Telegram, SQL claim",
+        "Human authority dan payment once"
+      ],
+      [
+        "A1–A4",
+        "MCP, Agent, parser, CS",
+        "Fakta scoped dan fallback"
+      ],
+      [
+        "E1",
+        "Error Trigger dan Ops alert",
+        "Kegagalan dapat ditelusuri"
+      ]
+    ],
+    "speaker_notes": "Tabel lengkap setiap kode tersedia di docs/01-brd-process-map.md. Nama di slide merupakan kelompok node, nama exact terdapat dalam tabel BRD dan JSON export."
+  },
+  {
+    "slide": 9,
+    "title": "Pemilik keputusan",
+    "type": "table",
+    "body": [
+      [
+        "Pendekatan",
+        "Keputusan",
+        "Alasan"
+      ],
+      [
+        "Rule-based",
+        "Stock, nominal, replay, akses",
+        "Aturan angka harus konsisten"
+      ],
+      [
+        "AI",
+        "Penjelasan fakta merchant",
+        "Bahasa pertanyaan bervariasi"
+      ],
+      [
+        "Finance",
+        "Approve / Decline refund besar",
+        "Otorisasi uang perlu manusia"
+      ],
+      [
+        "CS dan Ops",
+        "Pembelian, ketidakpastian, incident",
+        "Butuh tindak lanjut operasional"
+      ]
+    ],
+    "speaker_notes": "Lima keputusan minimum terdapat di docs/02-desain-solusi-roi.md. Confidence model hanya routing signal. AI tidak memberi otorisasi refund."
+  },
+  {
+    "slide": 10,
+    "title": "PRD: kriteria penerimaan",
+    "type": "table",
+    "body": [
+      [
+        "Requirement",
+        "Hasil yang dapat diuji"
+      ],
+      [
+        "FR01 stock",
+        "Dua sync mempertahankan 205 unique keys"
+      ],
+      [
+        "FR02 order",
+        "Accepted 200, shortage 409, unconfirmed 503"
+      ],
+      [
+        "FR04–05 assistant",
+        "Own-shop answer atau CS ticket, tanpa order baru"
+      ],
+      [
+        "FR06–07 payment",
+        "Replay: nol tambahan provider call"
+      ],
+      [
+        "FR08 reliability",
+        "Error sumber memicu WF5 dan Ops alert"
+      ]
+    ],
+    "speaker_notes": "PRD penuh meliputi user journeys, Given/When/Then, NFR dan release boundaries. Sumber docs/12-prd-milestone.md. Kriteria uji tidak berarti semua traffic produksi nyata sudah diuji."
+  },
+  {
+    "slide": 11,
+    "title": "Hasil pengujian VPS",
+    "type": "table",
+    "body": [
+      [
+        "Pengujian",
+        "Observasi"
+      ],
+      [
+        "Stock run 321 / 322",
+        "11 dari 12 toko, 188 rows per run, 205 unique keys"
+      ],
+      [
+        "Merchant M003",
+        "15 order, 9 batal/gagal, 8 akibat stok habis"
+      ],
+      [
+        "Digest 2026-12-02",
+        "162 order, 25 batal/gagal, 111/134 on-time"
+      ],
+      [
+        "Order replay / identity",
+        "Satu order. Changed quantity ID conflict 409"
+      ],
+      [
+        "Read-only access",
+        "mcp_reader tidak memiliki hak INSERT"
+      ]
+    ],
+    "speaker_notes": "Sumber evidence/deploy/20-vps-initial-functional-tests.json dan closeout records. Rate cancellation15.43%; ontime82.84%. Tanggal laporan adalah hari data terakhir, bukan tanggal hari demo."
+  },
+  {
+    "slide": 12,
+    "title": "Finance: keputusan aktual dan replay",
+    "type": "table",
+    "body": [
+      [
+        "Fixture suffix",
+        "Keputusan aktual",
+        "Hasil"
+      ],
+      [
+        "VOUCHER",
+        "Otomatis",
+        "Rp10.000, VC-00001"
+      ],
+      [
+        "AUTO",
+        "Otomatis",
+        "Rp80.000, RF-00001"
+      ],
+      [
+        "APPROVE",
+        "Pengguna menekan Decline",
+        "Rejected, tanpa refund"
+      ],
+      [
+        "DECLINE",
+        "Pengguna menekan Approve",
+        "Rp100.001, RF-00002"
+      ]
+    ],
+    "speaker_notes": "Nama fixture tidak menentukan keputusan. Peserta membalik pilihan yang direncanakan dan itu valid: APPROVE ditolak, DECLINE disetujui. Tunjukkan keadaan aktual pada Console, jangan mengubah ledger supaya cocok label. Source evidence/wf4/50-vps-console-refund-outcomes.jpg."
+  },
+  {
+    "slide": 13,
+    "title": "WF5: sumber gagal, handler berhasil",
+    "type": "image",
+    "body": "Execution 1405 sukses. Source 1404 sengaja gagal untuk menguji handler.",
+    "speaker_notes": "Tampilkan empat node hijau. Notification4 memuat business key VPS-WF5-CLOSE-20261210. HTTP500 sumber adalah expected controlled test, bukan kegagalan WF5. Source evidence/wf5/49-vps-evidence-index.md. Test source unpublished dan hook temporary dihapus."
+  },
+  {
+    "slide": 14,
+    "title": "Ops menerima alert yang dapat ditindaklanjuti",
+    "type": "image",
+    "body": "Alert berisi workflow, step, waktu, business key dan tautan execution.",
+    "speaker_notes": "Screenshot actual Telegram peserta yang sudah direview, bukan receipt API atau gambar contoh. Source evidence/wf5/52-vps-ops-chat-alert.png. Jelaskan error alone tidak membuktikan payment gagal. Payment calls tetap3."
+  },
+  {
+    "slide": 15,
+    "title": "Monitoring, akses dan keterbatasan",
+    "type": "text",
+    "body": "HTTPS aktif, webhook memakai auth, MCP tetap internal.\nKuma menyimpan 179 Up dan 6 Down. Schedules sengaja paused.\nData AI yang tersimpan hanya prompt token estimates.\nFull-host restore dan sebagian screenshot rubric masih terbatas.",
+    "speaker_notes": "Kuma latestDown 17:06WIB setelah heartbeatterakhir16:26WIB dan intentionalfreeze. History bukan persentaseuptime. 13estimate records7executions, zero completion field bukan outputgratis. docs/04-readiness-checklist.md, evidence/deploy/37-vps-monitoring-usage-audit.json,39-model-usage-review.md."
+  },
+  {
+    "slide": 16,
+    "title": "ROI sebagai hipotesis perencanaan",
+    "type": "table",
+    "body": [
+      [
+        "Asumsi / rumus",
+        "Estimasi bulanan"
+      ],
+      [
+        "59,83 jam manual − 17,5 jam setelah",
+        "42,33 jam hemat"
+      ],
+      [
+        "42,33 jam × Rp75.000",
+        "Rp3.175.000 manfaat tenaga"
+      ],
+      [
+        "Platform + budget LLM",
+        "Rp792.882 biaya berjalan"
+      ],
+      [
+        "Manfaat − biaya berjalan",
+        "Rp2.382.118 net benefit"
+      ],
+      [
+        "Rp900.000 setup / net benefit",
+        "0,38 bulan payback"
+      ]
+    ],
+    "speaker_notes": "Sumber docs/02-desain-solusi-roi.md dan03-tco-deployment.md. Pembulatan waktusebenarnya42.3333jam. Realisation25% manfaat membuatnetmendekatinol. Belum ada full actual model billing sehingga ini budgetkonservatif dan hipotesis. Tidak klaim laba/hemat aktual."
+  },
+  {
+    "slide": 17,
+    "title": "Rencana demo 8–10 menit",
+    "type": "text",
+    "body": "1. Masalah dan process map, 2 menit.\n2. Order/stock dari hasil tersimpan, 2 menit.\n3. Pertanyaan private merchant dan CS, 2 menit.\n4. Finance receipts dan WF5, 2 menit.\n5. Batas produk dan pertanyaan bisnis, 1 menit.",
+    "speaker_notes": "Rehearsal steps rinci di presentation/README.md. Jika liveURL gagal gunakan screenshot berlabel waktu danjelaskankendala. Jangan mengatakan live padacapture. Jangan mengaktifkanschedules untukpresentasi."
+  },
+  {
+    "slide": 18,
+    "title": "Keputusan bisnis yang masih perlu validasi",
+    "type": "text",
+    "body": "Finance mengonfirmasi threshold dan pengganti approver.\nOps menentukan stock freshness dan aturan operasi normal.\nCS menyepakati SLA tindak lanjut dan batas pembelian.\nPemilik proses mengukur volume, waktu kerja dan biaya aktual.",
+    "speaker_notes": "Penutup: tugas ini memakai polaHOLlangsunguntukH8Mart, bukankasusklaimgaransibaru. Presentasi W3D4tidakdinilai, repo+production smoketestmenentukanskor. Sumberhttps://github.com/H8-AIEN/hol_phase3_week3_day3/commit/e5d099660539ba65a11b543bc8c54fe4f46f0902 dan docs/01-brd-process-map.md section7."
+  }
+]

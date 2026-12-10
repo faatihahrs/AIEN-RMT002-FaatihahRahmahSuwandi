@@ -1,6 +1,6 @@
 # H8Mart Quick-Commerce Ops · Faatihah Rahmah Suwandi
 
-Updated 10 December 2026. Five main n8n workflows synchronise shop stock, receive orders, explain merchant data, handle simulated compensation and alert Ops. Supporting workflows handle notices, reviewed recovery and the prepared Telegram adapter.
+Updated 10 December 2026. Five main n8n workflows synchronise shop stock, receive orders, explain merchant data, handle simulated compensation and alert Ops. Supporting workflows handle notices, reviewed recovery and the verified VPS Telegram adapter.
 
 **The latest safeguards have passed local and current VPS core tests.** Older VPS evidence remains labelled historical; see the current VPS guide and capture tracker.
 
@@ -10,6 +10,10 @@ Updated 10 December 2026. Five main n8n workflows synchronise shop stock, receiv
 - [VPS guide](08-vps-guide.md): deployed setup, HTTPS, native Telegram integration, verified results and rollback.
 - [Readiness and remaining evidence](04-readiness-checklist.md).
 - [Detailed safeguards](06-safeguards.md) and [test evidence index](../evidence/safeguards/README.md).
+
+## Business and presentation documents
+
+[BRD and coded maps](01-brd-process-map.md), [PRD](12-prd-milestone.md), [provisional rubric review](13-rubric-review.md) and [presentation/demo guide](../presentation/README.md) explain why each business step maps to its implementation.
 
 ## Architecture
 
@@ -23,15 +27,15 @@ flowchart LR
  MCP --> PG
  N8N --> AI[AI language and structured output]
  N8N --> TG[Outbound Ops / Finance / CS Telegram]
- Finance[Local signed Wait decision] --> N8N
+ Finance[Finance: local signed Wait or VPS native buttons] --> N8N
  N8N --> Kuma[Success heartbeat]
  N8N -. failure .-> WF5[WF5 safe alert]
- Future[Future single HTTPS Telegram receiver] -. pending integration .-> N8N
+ Receiver[Verified single HTTPS Telegram receiver] --> N8N
 ```
 
 ## Workflow files
 
-All files below are in `workflows/`. Select target credentials after import; placeholder IDs are intentional.
+Root `workflows/` exports target the local setup. For current VPS native Finance and merchant ingress, use the complete `workflows/vps/` set instead. Select target credentials after import; placeholder IDs are intentional. Do not import both sets into the same IDs.
 
 | File | Purpose and current boundary |
 | --- | --- |

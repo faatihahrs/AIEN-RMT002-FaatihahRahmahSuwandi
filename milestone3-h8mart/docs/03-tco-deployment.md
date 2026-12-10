@@ -51,11 +51,11 @@ Sydney dipakai dengan persetujuan coach untuk **lab data sintetis**. Untuk data 
 - evidence/deploy/04-finance-decisions-verified.json dan 13-vps-permanent-payment-failure.json: keputusan manusia dan failure path.
 - evidence/deploy/: tambahkan screenshot HTTPS, canvas dan docker compose ps milik peserta; assets bawaan bukan bukti deployment peserta.
 
-Tidak ada langganan Cloud atau pembelian hardware yang dilakukan; tabel adalah perbandingan. Repo public dan informasi akses penilai masih menunggu review final. Setelah pengumpulan VPS harus hidup sampai instruktur mengonfirmasi penilaian selesai; saat break sebelum pengumpulan server dapat dihentikan atas instruksi peserta.
+Tidak ada langganan Cloud atau pembelian hardware yang dilakukan; tabel adalah perbandingan. Repo public sudah dipush ke main dalam folder milestone3-h8mart. Informasi akses penilai tetap dikirim peserta melalui DM privat. Setelah pengumpulan VPS harus hidup sampai instruktur mengonfirmasi penilaian selesai; saat break sebelum pengumpulan server dapat dihentikan atas instruksi peserta.
 
 ## Current deployment decision and limits
 
-The intended target remains one self-hosted EC2 instance. Back up and inspect the old deployment before importing the local version. Apply migrations 01–06, select private credentials, verify internal service names, and preserve the n8n encryption key. Do not reset seeds or payment history.
+The intended target remains one self-hosted EC2 instance. Deployment completed after a private backup. Migrations 01–06 and workflow import/publication passed. Existing credentials, encryption key, seeds and payment history were preserved. Future changes must repeat backup and review before import.
 
 Real Telegram chat and native Finance buttons need public HTTPS and one receiver for the bot. The deployed merchant receiver now cooperatively handles native Finance callbacks; the older Finance receiver is unpublished. Local signed Wait links do not verify the Telegram sender independently.
 

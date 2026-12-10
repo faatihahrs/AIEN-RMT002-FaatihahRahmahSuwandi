@@ -22,7 +22,7 @@ Target: `54.253.129.196`, n8n 2.44.7, HTTPS `h8mart-aien2frs.duckdns.org`.
 - Native Finance buttons: user declined APPROVE-labelled fixture and approved DECLINE-labelled fixture. Ledger rejected/refunded, approved amount Rp100.001 and reference RF-00002. Three total provider calls.
 - Telegram cached old IP repaired without discarding pending updates; native callback delivery confirmed.
 
-## Remaining checks and evidence
+## Earlier closeout checklist — now superseded by records 30–40
 
 - New order accept/replay/conflict/shortage/unconfirmed cases; purchase-to-CS and cross-merchant guard; final Finance replays.
 - Controlled current WF5 error and notification; reliability/monitoring proof for this VPS version.
@@ -33,6 +33,10 @@ Target: `54.253.129.196`, n8n 2.44.7, HTTPS `h8mart-aien2frs.duckdns.org`.
 
 Passing completed checks is not a guaranteed score. Historical and local evidence remain labelled by environment.
 
-Latest functional result: shortage 409, unconfirmed stock 503, one accepted identity after replay, cross-merchant CS ticket 8, M005 purchase ticket 9, no purchasing order/payment changes, reader INSERT permission false. Finance replay HTTP 409 rejected / 200 refunded and zero additional Payment calls (three total). Private M003 purchase reply confirms soap 22 / requested 100 and ice cream 17 / requested 10, CS ticket 10. The changed-total test expectation was incorrect because client totals are not identity; a changed-quantity test is prepared. WF5/cleanup command file is prepared but not yet run.
+Latest functional result: shortage 409, unconfirmed stock 503, one accepted identity after replay, cross-merchant CS ticket 8, M005 purchase ticket 9, no purchasing order/payment changes, reader INSERT permission false. Finance replay HTTP 409 rejected / 200 refunded and zero additional Payment calls (three total). Private M003 purchase reply confirms soap 22 / requested 100 and ice cream 17 / requested 10, CS ticket 10. The changed-total test expectation was incorrect because client totals are not identity; a changed-quantity test is prepared. That earlier command-preparation state was superseded: WF5 and cleanup passed in records 33–34.
 
-Current VPS screenshots: [reviewed gallery](../VPS-SCREENSHOT-GALLERY.md). Eleven captures are saved; the actual Ops alert and digest screenshot is complete. API delivery receipts are labelled separately. See the VPS capture tracker for remaining monitoring/submission items.
+Current VPS screenshots: [reviewed gallery](../VPS-SCREENSHOT-GALLERY.md). Twelve reviewed captures are saved; the actual Ops alert and digest screenshot is complete. API delivery receipts are labelled separately. See the VPS capture tracker for remaining monitoring/submission items.
+
+## Current documentation closeout
+
+Core functional checks, WF5, hook removal, reviewed Ops capture, monitoring history audit and public repository push are complete. See [current evidence map](../../docs/09-requirement-evidence-map.md) and [readiness](../../docs/04-readiness-checklist.md) for the authoritative current state. Remaining limits are some ideal execution/monitoring UI captures, complete measured model billing, full new-host restore and business stakeholder validation. The participant still sends the instructor private access DM. An 18-slide presentation, coded BRD/PRD and hands-on walkthrough explain the implemented business flows without claiming these remaining items are finished.

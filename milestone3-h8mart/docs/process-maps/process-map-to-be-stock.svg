@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+<defs><marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><path d="M0,0 L10,3.5 L0,7 Z" fill="#49636C"/></marker></defs>
+<rect width="1280" height="760" fill="#F6F5EF"/>
+<text x="50" y="65" font-family="Arial" font-size="36" font-weight="bold" fill="#102A33">To-be: stock sync dan order intake</text>
+<text x="50" y="110" font-family="Arial" font-size="21" fill="#49636C">H8Mart milestone · Oranye: manusia · Ungu: AI · Biru: langkah sistem pada to-be</text>
+<path d="M329,221.0 H372.0 V222.5 H415" fill="none" stroke="#49636C" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M675,222.5 H757.5 V221.0 H840" fill="none" stroke="#49636C" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="750" y="210" font-family="Arial" font-size="18" fill="#49636C">Ya</text>
+<path d="M545.0,285 V317.5 H572.5 V350" fill="none" stroke="#49636C" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="565" y="325" font-family="Arial" font-size="18" fill="#49636C">Tidak / 3 gagal</text>
+<path d="M329,573.0 H372.0 V575.0 H415" fill="none" stroke="#49636C" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M715,575.0 H790.0 V535.0 H865" fill="none" stroke="#49636C" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="770" y="530" font-family="Arial" font-size="18" fill="#49636C">Ya</text>
+<path d="M565.0,640 H715.0 V652.5 H865" fill="none" stroke="#49636C" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="760" y="662" font-family="Arial" font-size="18" fill="#49636C">Tidak</text>
+<rect x="64" y="178" width="265" height="86" rx="4" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="196.5" y="214.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">S0–S1</text>
+<text x="196.5" y="241.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">Schedule + Stock API</text>
+<polygon points="545.0,160 675,222.5 545.0,285 415,222.5" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="545.0" y="216.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">S2</text>
+<text x="545.0" y="243.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">Laporan valid?</text>
+<rect x="840" y="178" width="335" height="86" rx="4" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="1007.5" y="214.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">S3</text>
+<text x="1007.5" y="241.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">Save + Merge katalog</text>
+<rect x="415" y="350" width="315" height="86" rx="4" fill="#FDE3D8" stroke="#1C4587" stroke-width="2"/>
+<text x="572.5" y="373.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">E1</text>
+<text x="572.5" y="400.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">Keep old stock, block,</text>
+<text x="572.5" y="427.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">alert</text>
+<rect x="64" y="530" width="265" height="86" rx="4" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="196.5" y="566.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">O0–O1</text>
+<text x="196.5" y="593.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">Webhook dan validasi</text>
+<polygon points="565.0,510 715,575.0 565.0,640 415,575.0" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="565.0" y="568.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">O2</text>
+<text x="565.0" y="595.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">Confirmed dan cukup?</text>
+<rect x="865" y="490" width="310" height="90" rx="4" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="1020.0" y="515.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">O3</text>
+<text x="1020.0" y="542.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">200 accepted / saved</text>
+<text x="1020.0" y="569.0" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">replay</text>
+<rect x="865" y="610" width="310" height="85" rx="4" fill="#E1EBF8" stroke="#1C4587" stroke-width="2"/>
+<text x="1020.0" y="632.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">O3</text>
+<text x="1020.0" y="659.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">409 kurang</text>
+<text x="1020.0" y="686.5" text-anchor="middle" font-family="Arial" font-size="21" fill="#102A33">503 unconfirmed</text>
+</svg>

@@ -2,7 +2,7 @@
 
 > **Participant documentation — updated 10 December 2026**
 >
-> Start with the [local guide](docs/07-local-guide.md), [VPS guide](docs/08-vps-guide.md), [solution summary](docs/05-readme-solusi.md) and [readiness checklist](docs/04-readiness-checklist.md). Latest safeguards passed local and current VPS core checks. See the [VPS evidence tracker](evidence/VPS-CAPTURE-PROGRESS.md); final capture/submission review remains in progress. The original case instructions continue below.
+> Start with the [local guide](docs/07-local-guide.md), [VPS guide](docs/08-vps-guide.md), [solution summary](docs/05-readme-solusi.md) and [readiness checklist](docs/04-readiness-checklist.md). Latest safeguards passed local and current VPS core checks. See the [VPS evidence tracker](evidence/VPS-CAPTURE-PROGRESS.md); the reviewed submission is published in `milestone3-h8mart`. Some ideal screenshots and complete model billing remain limited. See the [BRD and process maps](docs/01-brd-process-map.md), [PRD](docs/12-prd-milestone.md), [presentation guide](presentation/README.md) and [provisional score review](docs/13-rubric-review.md). The original case instructions continue below.
 
 Dikerjakan **individu**. Dinilai dengan **rubric penilaian** (7 bagian, total 100; poin di [bagian 6](#6-penilaian)). Nilai berasal dari isi repo dan smoke test ke Production URL; presentasi W3D4 tidak dinilai.
 

@@ -22,7 +22,7 @@ flowchart LR
  WF4 -. gagal .-> WF5
 ```
 
-Updated 10 December 2026: WF1 now calculates KPI with SQL and obtains cancellation reasons for up to three merchants through an actual scoped MCP Client call to WF2. Counts and rates matched independent SQL. The private Telegram adapter is prepared and locally simulated; real incoming chat is not yet verified. Local Finance uses signed Wait links, not native Telegram identity verification. All webhook callers need Header Auth; MCP stays internal. AI explains facts and does not authorise payments.
+Updated 10 December 2026: WF1 now calculates KPI with SQL and obtains cancellation reasons for up to three merchants through an actual scoped MCP Client call to WF2. Counts and rates matched independent SQL. The private Telegram adapter is locally simulated and real incoming chat has passed on the VPS. Local Finance uses signed Wait links. The VPS uses native Telegram identity verification and Finance buttons. All webhook callers need Header Auth; MCP stays internal. AI explains facts and does not authorise payments.
 
 Operating instructions: [local guide](07-local-guide.md) and [VPS guide](08-vps-guide.md). The cost tables below preserve the dated 4 December planning assumptions; they are not refreshed price quotes or measured savings.
 

@@ -1,0 +1,205 @@
+{
+  "method_source": "https://github.com/H8-AIEN/hol_phase3_week3_day3/",
+  "method_commit": "e5d099660539ba65a11b543bc8c54fe4f46f0902",
+  "baseline_status": "scenario-derived, not stakeholder interview validated",
+  "elements": [
+    {
+      "code": "S0",
+      "notation": "Start",
+      "actor": "Merchant / Ops",
+      "manual_step": "Laporan stok atau jadwal sinkron",
+      "nodes": "WF1: Jadwal Sinkron 15 Menit",
+      "automation": "Trigger",
+      "reason": "Frekuensi tetap, tidak memerlukan interpretasi AI."
+    },
+    {
+      "code": "S1",
+      "notation": "Process",
+      "actor": "Ops",
+      "manual_step": "Mengambil dan merapikan stok merchant",
+      "nodes": "WF1: Ambil Stok Merchant API; Normalisasi Semua Stok",
+      "automation": "HTTP + Code",
+      "reason": "Merchant dapat gagal sendiri sehingga loop dan retry menjaga toko lain tetap diproses."
+    },
+    {
+      "code": "S2",
+      "notation": "Decision",
+      "actor": "Ops",
+      "manual_step": "Apakah laporan stok dapat dipercaya?",
+      "nodes": "WF1: Validate and Save Merchant Stock; Usable Stock Received?",
+      "automation": "Code + SQL + If",
+      "reason": "Validasi deterministik membedakan kuantitas tersimpan dari konfirmasi yang sah."
+    },
+    {
+      "code": "S3",
+      "notation": "Process",
+      "actor": "Ops",
+      "manual_step": "Mencocokkan katalog dan mencatat ringkasan",
+      "nodes": "WF1: Gabungkan Stok dan Katalog; Upsert Stok dan Catat Sync Run",
+      "automation": "Merge + PostgreSQL",
+      "reason": "SKU perlu product_id dan run summary untuk audit. Save per-shop sudah terjadi di S2."
+    },
+    {
+      "code": "O0",
+      "notation": "Start",
+      "actor": "Pelanggan / aplikasi",
+      "manual_step": "Mengirim order",
+      "nodes": "WF1: Terima order.created",
+      "automation": "Webhook Header Auth",
+      "reason": "Event checkout datang dari aplikasi, bukan dari jawaban chat."
+    },
+    {
+      "code": "O1",
+      "notation": "Process",
+      "actor": "Ops",
+      "manual_step": "Memeriksa kelengkapan order",
+      "nodes": "WF1: Validasi Kontrak Event; Event Valid?",
+      "automation": "Code + If",
+      "reason": "Kuantitas harus bilangan bulat positif sebelum database menerima permintaan."
+    },
+    {
+      "code": "O2",
+      "notation": "Decision",
+      "actor": "Ops",
+      "manual_step": "Stok terkonfirmasi dan cukup?",
+      "nodes": "WF1: Cek Stok dan Catat Idempotent; Routing Keputusan Order",
+      "automation": "PostgreSQL + Switch",
+      "reason": "SQL menggabungkan pemeriksaan dan idempotency secara atomik."
+    },
+    {
+      "code": "O3",
+      "notation": "End",
+      "actor": "Pelanggan / aplikasi",
+      "manual_step": "Menerima hasil order",
+      "nodes": "WF1: Balas 200 Order Diterima; Balas 409 Stok Kurang; Balas 503 Stok Belum Terkonfirmasi",
+      "automation": "Respond to Webhook",
+      "reason": "Pelanggan membutuhkan status bisnis yang berbeda untuk tindakan selanjutnya."
+    },
+    {
+      "code": "F0",
+      "notation": "Start",
+      "actor": "Pelanggan / event",
+      "manual_step": "Melaporkan keterlambatan atau order gagal",
+      "nodes": "WF4: Terima Event Kompensasi",
+      "automation": "Webhook Header Auth",
+      "reason": "Satu kontrak event menjaga validasi dan routing dapat diaudit."
+    },
+    {
+      "code": "F1",
+      "notation": "Process",
+      "actor": "Ops / Finance",
+      "manual_step": "Memeriksa eligibility, nominal dan pengulangan",
+      "nodes": "WF4: Ambil Order dan Event; Kebijakan Voucher dan Refund; Catat Tindakan Idempotent",
+      "automation": "SQL + Code",
+      "reason": "Nominal berasal dari order tersimpan. Event ulang membaca hasil lama."
+    },
+    {
+      "code": "F2",
+      "notation": "Decision",
+      "actor": "Finance",
+      "manual_step": "Apakah refund lebih dari Rp100.000?",
+      "nodes": "WF4: Perlu Finance?",
+      "automation": "If",
+      "reason": "Operator > harus eksplisit. Rp100.000 masih otomatis jika seluruh syarat terpenuhi."
+    },
+    {
+      "code": "F3",
+      "notation": "Process / Human",
+      "actor": "Finance",
+      "manual_step": "Menyetujui atau menolak refund besar",
+      "nodes": "WF4: Minta Approval Tim Finance; Simpan Keputusan Finance; Finance Menyetujui?",
+      "automation": "Telegram sendAndWait + human decision",
+      "reason": "Akuntabilitas keputusan uang tetap pada Finance yang identitasnya diizinkan."
+    },
+    {
+      "code": "F4",
+      "notation": "Process",
+      "actor": "Finance / sistem pembayaran",
+      "manual_step": "Membayar sekali dan mencatat referensi",
+      "nodes": "WF4: Recheck and Claim Payment; Panggil Payment Idempotent; Catat Payment Selesai",
+      "automation": "SQL claim + HTTP",
+      "reason": "Pemeriksaan akhir dan stable payment key mencegah pembayaran ulang."
+    },
+    {
+      "code": "F5",
+      "notation": "End",
+      "actor": "Pelanggan / Finance",
+      "manual_step": "Menerima keputusan dan notifikasi",
+      "nodes": "WF4: Notifikasi Pelanggan; Respond Payment Completed; Respond Stored Action",
+      "automation": "HTTP + response",
+      "reason": "Status payment dan keberhasilan pengiriman notifikasi harus dibedakan."
+    },
+    {
+      "code": "A0",
+      "notation": "Start",
+      "actor": "Merchant",
+      "manual_step": "Bertanya tentang toko sendiri",
+      "nodes": "WF3: Pertanyaan Merchant; WF3b: Telegram Merchant Message",
+      "automation": "Webhook / Telegram Trigger",
+      "reason": "Akses dimulai dari konteks toko tepercaya, bukan toko yang disebut bebas oleh pengguna."
+    },
+    {
+      "code": "A1",
+      "notation": "Process",
+      "actor": "CS / analyst",
+      "manual_step": "Mengambil KPI, alasan batal dan stok",
+      "nodes": "WF2: Tool KPI Merchant; Tool Alasan Batal; Tool Status Stok",
+      "automation": "MCP read-only tools",
+      "reason": "Angka berasal dari database terbatas ke merchant, bukan tebakan model."
+    },
+    {
+      "code": "A2",
+      "notation": "Process / AI",
+      "actor": "CS / analyst",
+      "manual_step": "Menyusun jawaban dari fakta",
+      "nodes": "WF3: Asisten AI Merchant; Parser Jawaban Terstruktur",
+      "automation": "Agent + structured parser",
+      "reason": "Bahasa pertanyaan beragam. AI sesuai untuk penjelasan, bukan otorisasi uang."
+    },
+    {
+      "code": "A3",
+      "notation": "Decision",
+      "actor": "CS",
+      "manual_step": "Apakah jawaban aman dan cukup?",
+      "nodes": "WF3: Validasi dan Guardrail; Perlu Eskalasi?",
+      "automation": "Code + If",
+      "reason": "Rule memeriksa akses, keluaran, confidence dan kebutuhan manusia."
+    },
+    {
+      "code": "A4",
+      "notation": "Process / Human",
+      "actor": "CS",
+      "manual_step": "Menangani pembelian dan pertanyaan yang belum aman",
+      "nodes": "WF3: Buat Tiket CS; Kabari Tim CS",
+      "automation": "SQL ticket + Telegram + human follow-up",
+      "reason": "CS perlu menyelesaikan kasus. Tiket tidak berarti pesanan atau refund sudah dibuat."
+    },
+    {
+      "code": "A5",
+      "notation": "End",
+      "actor": "Merchant",
+      "manual_step": "Menerima jawaban atau nomor tiket",
+      "nodes": "WF3: Balas Jawaban Data; Balas Eskalasi",
+      "automation": "Respond to Webhook / Telegram reply",
+      "reason": "Jawaban menyebut data dan batas tindakan agar pengguna tidak mengira ada transaksi."
+    },
+    {
+      "code": "E1",
+      "notation": "Exception / Human",
+      "actor": "Ops",
+      "manual_step": "Menyelidiki kegagalan dan outcome yang belum pasti",
+      "nodes": "WF5: Error Trigger Pusat; Susun Pesan Alert; Kirim Alert Tim Ops; WF4: Dead Letter Payment",
+      "automation": "Error Trigger + dead-letter + human review",
+      "reason": "Kegagalan eksekusi sendiri tidak membuktikan pembayaran gagal. Investigasi mendahului retry."
+    },
+    {
+      "code": "R1",
+      "notation": "Process",
+      "actor": "Ops",
+      "manual_step": "Menyusun laporan operasi harian",
+      "nodes": "WF1: Hitung KPI Hari Data Terakhir; Cancellation Reasons via MCP; Kirim Digest Tim Ops",
+      "automation": "Schedule + SQL + MCP + Telegram",
+      "reason": "Formula dan tanggal data eksplisit menghasilkan laporan yang dapat dibandingkan dengan SQL."
+    }
+  ]
+}
