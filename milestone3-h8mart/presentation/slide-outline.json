@@ -229,7 +229,14 @@
           "label": "E1\nKeep old stock, block, alert",
           "x": 415,
           "y": 350,
-          "w": 315,
+          "w": 315
+        },
+        {
+          "id": "ops",
+          "label": "E1\nOps review",
+          "x": 840,
+          "y": 350,
+          "w": 335,
           "human": true
         },
         {
@@ -288,6 +295,10 @@
           565,
           305,
           200
+        ],
+        [
+          "ex",
+          "ops"
         ],
         [
           "o0",
@@ -511,8 +522,7 @@
           "label": "Akses toko lain ditolak\nPembelian selalu ke CS",
           "x": 64,
           "y": 395,
-          "w": 300,
-          "human": true
+          "w": 300
         }
       ],
       "edges": [

@@ -82,7 +82,7 @@
     },
     {
       "path": "docs/process-maps/process-map-to-be.svg",
-      "sha256": "fc9ea83d4bf016559449631c04d3689a630ba2607596c017a8ad3d39e344f88f"
+      "sha256": "769cbf0067babb8097180658a7d18c7564a4a417c845538261c366ba41b1cda8"
     },
     {
       "path": "docs/process-maps/traceability.json",
@@ -90,19 +90,19 @@
     },
     {
       "path": "docs/process-maps/h8mart-business-process.drawio",
-      "sha256": "5daf91a8c4b234f3f6478ea47b325237ae8903a4201ed6fb729cac119892a88b"
+      "sha256": "e8ec1a302750fddea083dd5cc324968ddebc8e6ae6af9474a43bb24d4ebb15b9"
     },
     {
       "path": "docs/process-maps/process-map-to-be-stock.png",
-      "sha256": "90477191d4c9898c382fbf323ccd05ee00ab0355363977dc1da298e56989a221"
+      "sha256": "0ab94cff3a49478d666955a8860690794dcf2ad0517404b729a52fb8b8c592eb"
     },
     {
       "path": "docs/process-maps/process-map-to-be-stock.svg",
-      "sha256": "baac6020eda063b386b9e18c35d4fbbefe3dfd2ff30709064f11094f43306e9e"
+      "sha256": "d644e6409710b97cf9895fffb3f240eb2ebe0444c3592d9f16cc95094bea97a9"
     },
     {
       "path": "docs/process-maps/process-map-to-be-merchant.svg",
-      "sha256": "3a04b03d0bca37f4481e6bf3641b412b9f2a3509b1cd13f7fc8ca67091192373"
+      "sha256": "8fb1d88bae954245132335e5f0fdb357130f2e774de4ea593916db19845391ce"
     },
     {
       "path": "docs/process-maps/process-map-as-is.svg",
@@ -110,11 +110,11 @@
     },
     {
       "path": "docs/process-maps/process-map-to-be.png",
-      "sha256": "1368748f631414b3126721fe42acf8094d18ce42b9c5d8bfc633142089730e13"
+      "sha256": "a1caef6127157b0e85cfdd5cb7448b5b64d24ca63c27cc8eb7373c3f14f871f7"
     },
     {
       "path": "docs/process-maps/process-map-to-be-merchant.png",
-      "sha256": "bba6016b97645aa0f890f0fb3c41c3f2ef7263fed7609fba24104f56ac3bd8ce"
+      "sha256": "98f9fbf4c21438be3541441c3bb2adc7c14c79bc092bff91b63a5d08ead32896"
     },
     {
       "path": "docs/process-maps/process-map-to-be-finance.svg",
@@ -126,7 +126,7 @@
     },
     {
       "path": "presentation/slide-outline.json",
-      "sha256": "bdedd6bdc2800dcec0d6ae570b2594c371d8a0dc5303080ceea0145fb5db86d4"
+      "sha256": "2be13b0e7d4714072939959d6af53d950b3b221c82c52139cc9d7d28780216a5"
     },
     {
       "path": "presentation/README.md",
