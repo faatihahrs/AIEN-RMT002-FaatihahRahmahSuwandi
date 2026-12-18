@@ -2,6 +2,12 @@
 
 **Final Project AIEN · RMT-002**
 
+**[Tonton atau unduh video demo SIPENA · MP4, 1 menit 24 detik](https://raw.githubusercontent.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/main/capstone-sipena/media/demo.mp4)** · [Buka di GitHub](media/demo.mp4)
+
+Video memperagakan koreksi satu digit NIK, persetujuan HR, laporan Gold, dan pertanyaan lanjutan melalui WhatsApp. Video dan demo terminal memakai dua kumpulan data terpisah yang masing-masing berisi 12 profil sintetis. Hasilnya berbeda karena skenario yang diuji berbeda.
+
+![Contoh percakapan WhatsApp sintetis tentang data yang perlu diperiksa ulang dan tautan ke rincian di SIPENA](media/whatsapp.png)
+
 Bagaimana tim kepegawaian membedakan berkas yang perlu dilengkapi, angka yang perlu diperiksa, dan pasangan NIK–foto yang sudah disetujui? SIPENA membandingkan isian dengan angka pada foto sebelum formulir disimpan. Admin HR kemudian meninjau perubahan. Hanya persetujuan atas **NIK dan isi foto yang sama** yang membuat pasangan itu terverifikasi dalam laporan Gold.
 
 Repositori ini memuat bagian dari proyek yang dapat diuji tanpa akses ke sistem instansi. Seluruh contoh menggunakan data sintetis. Kecocokan angka hanya menunjukkan konsistensi antara isian dan gambar. Pemeriksaan ini tidak membuktikan keaslian KTP, identitas pemilik, atau statusnya di Dukcapil.
