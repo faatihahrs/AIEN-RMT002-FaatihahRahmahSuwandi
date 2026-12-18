@@ -1,0 +1,70 @@
+{
+  "name": "AIEN - Simulasi tanda terima Gold",
+  "active": false,
+  "nodes": [
+    {
+      "id": "demo-1",
+      "name": "Mulai simulasi",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "demo-2",
+      "name": "Baca contoh Gold",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"total\": 12, \"verified\": 1, \"waiting_hr\": 2, \"needs_review\": 9}}];"
+      }
+    },
+    {
+      "id": "demo-3",
+      "name": "Periksa jumlah dan konfirmasi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const g = $input.first().json;\nconst fields = ['total', 'verified', 'waiting_hr', 'needs_review'];\nif (Object.keys(g).length !== fields.length ||\n    !fields.every(k => Number.isSafeInteger(g[k]) && g[k] >= 0) ||\n    !g.total || g.total !== g.verified + g.waiting_hr + g.needs_review) {\n  throw new Error('Jumlah Gold tidak konsisten');\n}\nreturn [{json: {\n  simulation: true, status: 'digest_ready', delivery_enabled: false,\n  summary: g.verified + ' dari ' + g.total + ' terverifikasi. ' +\n    g.waiting_hr + ' menunggu HR. ' + g.needs_review + ' perlu tindak lanjut.'\n}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Mulai simulasi": {
+      "main": [
+        [
+          {
+            "node": "Baca contoh Gold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca contoh Gold": {
+      "main": [
+        [
+          {
+            "node": "Periksa jumlah dan konfirmasi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
