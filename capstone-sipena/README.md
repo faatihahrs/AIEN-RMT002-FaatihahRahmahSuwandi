@@ -4,6 +4,8 @@
 
 **[Tonton atau unduh video demo SIPENA · MP4, 1 menit 24 detik](https://raw.githubusercontent.com/faatihahrs/AIEN-RMT002-FaatihahRahmahSuwandi/main/capstone-sipena/media/demo.mp4)** · [Buka di GitHub](media/demo.mp4)
 
+**[Lihat slide presentasi dengan data sintetis · PDF, 18 halaman](media/slides.pdf)**
+
 Video memperagakan koreksi satu digit NIK, persetujuan HR, laporan Gold, dan pertanyaan lanjutan melalui WhatsApp. Video dan demo terminal memakai dua kumpulan data terpisah yang masing-masing berisi 12 profil sintetis. Hasilnya berbeda karena skenario yang diuji berbeda.
 
 ![Contoh percakapan WhatsApp sintetis tentang data yang perlu diperiksa ulang dan tautan ke rincian di SIPENA](media/whatsapp.png)
